@@ -58,3 +58,5 @@ Append the entry to `build/authored/sessions.json`, in the shape `CLAUDE.md` giv
 - Keep the file's existing formatting: `indent=2`, `ensure_ascii=False`, trailing newline.
 
 Then check it with `validators.validate_sessions(load_data(Path("data"))["session_log"], entries)` and confirm it returns no errors. Don't render, commit or push; `/build-prose` and the user do that.
+
+Once the entry is in `sessions.json`, nothing reads `build/.chronicle/session-N/` again. At the start of a run, delete the working folders of sessions whose entries are already merged to `main`.

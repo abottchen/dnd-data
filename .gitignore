@@ -23,6 +23,7 @@ __pycache__/
 
 # Build run staging dirs
 build/.run/
+build/.chronicle/
 
 # Editor swap/temp files
 *.swp
