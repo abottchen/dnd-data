@@ -132,7 +132,7 @@ End-to-end verification: run the three-step build (or just `build/render.py` to 
 
 ## Skills available in this repo
 
-- **`chronicle`** (`.claude/skills/chronicle/`) — writes a session's Chronicle entry as a Volo-narrated chapter from the session log, transcript and `../dnd-toa` source material; working files go in `build/.chronicle/session-N/` (untracked).
+- **`chronicle`** (`.claude/skills/chronicle/`) — writes a session's Chronicle entry as a Volo-narrated chapter from the session log, transcript and `../dnd-toa` source material; working files go in `build/.chronicle/session-N/` (gitignored).
 - **`bestiarylookup`** (`.claude/skills/bestiarylookup/`) — looks up a creature in 5etools data and returns its stats (type, CR, source, URL). Consulted by `render.py` when rendering the "Kinds Slain" trial card.
 
 ## External dependencies
