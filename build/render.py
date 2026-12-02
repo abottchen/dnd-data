@@ -195,6 +195,7 @@ def validate_all(data: dict, authored: dict, images_dir: Path, fact_pack: dict |
     errors.extend(validate_kills(data["party"], authored["kills"]))
     errors.extend(validate_sessions(data["session_log"], authored["sessions"]))
     errors.extend(validate_chapters(data["session_log"], authored["chapters"]))
+    errors.extend(validate_interludes(data["session_log"], authored.get("interludes", [])))
     npcs = collect_npcs_from_log(data["session_log"], authored["site"])
     errors.extend(validate_npcs(npcs, authored["npcs"]))
     errors.extend(validate_circles(authored["site"], authored["npcs"]))
@@ -332,7 +333,8 @@ from build.validators import (KIND_MALFORMED, KIND_MISSING, KIND_ORPHAN,  # noqa
                               validate_chapters, validate_characters,
                               validate_circles, validate_dice_player_mapping,
                               validate_distinction_basis,
-                              validate_distinction_uniqueness, validate_kills,
+                              validate_distinction_uniqueness, validate_interludes,
+                              validate_kills,
                               validate_map, validate_not_npcs, validate_npcs, validate_portraits,
                               validate_sessions, validate_site)
 

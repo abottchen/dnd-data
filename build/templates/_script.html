@@ -52,11 +52,38 @@
         panels.forEach(p => p.classList.toggle('active', p.id === id));
       }
 
-      window.addEventListener('hashchange', () => {
-        activate(location.hash.slice(1));
-      });
+      // A hash naming something INSIDE a panel (e.g. #interlude-<id> from the
+      // landing band) shows that panel, switches the Chronicle to the chapter
+      // holding it, opens it if it is a <details>, and scrolls to it. The
+      // chapter panels are toggled directly because the chapter switcher's
+      // IIFE runs later and hasn't wired its buttons on first load.
+      function reveal(id) {
+        const el = id && document.getElementById(id);
+        const panel = el && el.closest('.character');
+        if (!panel || panel === el) return false;
+        activate(panel.id);
+        const chap = el.closest('.chronicle-chapter-panel');
+        if (chap) {
+          const n = chap.dataset.chapter;
+          panel.querySelectorAll('.chronicle-chapter-panel').forEach(p =>
+            p.classList.toggle('active', p.dataset.chapter === n));
+          panel.querySelectorAll('.chapter-switch-btn').forEach(b =>
+            b.setAttribute('aria-selected', String(b.dataset.chapter === n)));
+        }
+        if (el.tagName === 'DETAILS') el.open = true;
+        requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+        return true;
+      }
 
-      activate(location.hash.slice(1));
+      function route() {
+        const id = decodeURIComponent(location.hash.slice(1));
+        if (!valid.has(id) && reveal(id)) return;
+        activate(id);
+      }
+
+      window.addEventListener('hashchange', route);
+
+      route();
 
       const tabList = document.querySelector('.tabs');
       tabList.addEventListener('keydown', (e) => {

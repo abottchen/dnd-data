@@ -104,6 +104,33 @@ def validate_sessions(session_log: dict, authored: list) -> list[ValidationError
             errors.append(ValidationError(KIND_ORPHAN, "sessions", (sess_id,)))
     return errors
 
+REQUIRED_INTERLUDE_FIELDS = ("id", "title", "iu_span", "preface", "days")
+REQUIRED_INTERLUDE_DAY_FIELDS = ("day", "title", "paragraphs")
+
+def validate_interludes(session_log: dict, authored: list) -> list[ValidationError]:
+    """Interludes are optional and hand-authored. Each must hang off a logged
+    session (`after_session`), carry its required fields, and have at least one
+    day with at least one paragraph. Ids must be unique."""
+    errors: list[ValidationError] = []
+    logged = {e["session"] for e in session_log.get("entries", [])}
+    seen: set = set()
+    for a in authored:
+        key = (a.get("id", "?"),)
+        for f in REQUIRED_INTERLUDE_FIELDS:
+            if _missing_or_blank(a, f):
+                errors.append(ValidationError(KIND_MALFORMED, "interludes", key, field=f))
+        if a.get("id") in seen:
+            errors.append(ValidationError(KIND_MALFORMED, "interludes", key, field="id"))
+        seen.add(a.get("id"))
+        if a.get("after_session") not in logged:
+            errors.append(ValidationError(KIND_ORPHAN, "interludes", key))
+        for i, d in enumerate(a.get("days") or []):
+            for f in REQUIRED_INTERLUDE_DAY_FIELDS:
+                if _missing_or_blank(d, f):
+                    errors.append(ValidationError(KIND_MALFORMED, "interludes", key,
+                                                  field=f"days[{i}].{f}"))
+    return errors
+
 def validate_chapters(session_log: dict, authored: list) -> list[ValidationError]:
     """Each chapter_marker session opens a chapter that needs authored content.
     The first session implicitly opens a chapter even without an explicit marker."""
