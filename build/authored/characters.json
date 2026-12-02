@@ -61,17 +61,17 @@
     "epithet": "of the Tabaxi, who lets the bowstring do all her speaking",
     "reliquary_header": "Felled before they drew near",
     "constellation_epithet": "ever at the hunt, the soft-pawed shot",
-    "distinction_title": "The Widest Swing",
-    "distinction_subtitle": "whose d20 swings as wide as any hand's at the table",
-    "distinction_detail": "<b>5.9</b> spread across her d20 rolls &middot; level with the widest swing in the company, with <b>25</b> crit successes beside <b>26</b> crit fails",
+    "distinction_title": "The Even Ledger",
+    "distinction_subtitle": "whose crit successes and crit fails have come out exactly level",
+    "distinction_detail": "<b>26</b> crit successes beside <b>26</b> crit fails &middot; the only hand in the company whose dice balance to the last one",
     "archetype_badge": {
       "archetype": "naturalist",
       "inscription": "A sprig of mistletoe rides on her belt, tied with ribbon, and she reads the trail through it long before she lets an arrow fly."
     },
     "distinction_basis": {
       "kind": "mechanical",
-      "atom": "is_party_swingiest",
-      "value": true
+      "atom": "crits",
+      "value": 26
     },
     "sworn_creed": "she crossed once into the feywild, and it never fully let her walk back out"
   },
@@ -99,15 +99,13 @@
     "epithet": "of the Gnarlborn, raised to fight the rot that infests this land",
     "reliquary_header": "Taken down at the root",
     "constellation_epithet": "a quiet star, its light still gathering",
-    "distinction_title": "The Longest Sleep",
-    "distinction_subtitle": "Rooted in one tree for a century before joining the company",
-    "distinction_detail": "<b>~100</b> years rooted &middot; no kills yet",
+    "distinction_title": "The Widest Swing",
+    "distinction_subtitle": "whose d20 swings wider than any other hand's at the table",
+    "distinction_detail": "<b>6.2</b> spread across his d20 rolls &middot; the widest swing in the company",
     "distinction_basis": {
-      "kind": "narrative",
-      "sessions": [
-        34
-      ],
-      "note": "Rooted in a tree about a hundred years before joining"
+      "kind": "mechanical",
+      "atom": "is_party_swingiest",
+      "value": true
     },
     "sworn_creed": "joined in body to a living partner, and the two take the rot's measure as one",
     "archetype_badge": {

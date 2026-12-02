@@ -1047,8 +1047,13 @@ FORGOTTEN_REALMS_MONTHS = [
     "Flamerule", "Eleasis", "Eleint", "Marpenoth", "Uktar", "Nightal",
 ]
 
-def compute_chronicle(session_log: dict, sessions_authored: list, chapters_authored: list, party: dict) -> dict:
+def compute_chronicle(session_log: dict, sessions_authored: list, chapters_authored: list, party: dict,
+                      interludes: Optional[list] = None) -> dict:
     entries = session_log.get("entries", [])
+    # Interludes (hand-authored side accounts) ride on the session they follow.
+    interludes_after: dict[int, list[dict]] = {}
+    for i in interludes or []:
+        interludes_after.setdefault(i["after_session"], []).append(i)
     auth_session_by_id = {a["session"]: a for a in sessions_authored}
     chapter_by_starts = {a["starts_at_session"]: a for a in chapters_authored if "starts_at_session" in a}
 
@@ -1101,7 +1106,8 @@ def compute_chronicle(session_log: dict, sessions_authored: list, chapters_autho
             "session_count": len(sess_in_chapter),
             "kill_count": len(chapter_kill_pips),
             "kill_pips": chapter_kill_pips,
-            "sessions": [_render_session(e, auth_session_by_id, party_kills_by_date)
+            "sessions": [{**_render_session(e, auth_session_by_id, party_kills_by_date),
+                          "interludes": interludes_after.get(e["session"], [])}
                          for e in sess_in_chapter],
         })
 
@@ -1158,6 +1164,25 @@ def compute_latest(chronicle: dict) -> Optional[dict]:
                 "kills_count": s["kills_count"],
                 "kill_pips": s["kill_pips"],
                 "summary": s["summary"],
+            }
+    return None
+
+
+def compute_landing_interlude(chronicle: dict, window: int = 3) -> Optional[dict]:
+    """The newest interlude, lifted to the landing page while it follows one of
+    the last `window` sessions (the hero plus the 'Previously' strip). After
+    that it lives only in the Chronicle. None when there is nothing to show."""
+    flat = [s for ch in chronicle.get("chapters", []) for s in ch.get("sessions", [])]
+    for s in reversed(flat[-window:]):
+        if s.get("interludes"):
+            i = s["interludes"][-1]
+            return {
+                "id": i["id"],
+                "title": i["title"],
+                "iu_span": i["iu_span"],
+                "route": i.get("route", ""),
+                "after_label": s["label"],
+                "lede": i["preface"].split("\n\n", 1)[0].strip(),
             }
     return None
 
@@ -1242,7 +1267,8 @@ def compute_all(data: dict, authored: dict) -> dict:
 
     constellation = compute_constellation(party, fortune_by_char, trials)
     bestiary = compute_bestiary(party)
-    chronicle = compute_chronicle(session_log, authored["sessions"], authored["chapters"], party)
+    chronicle = compute_chronicle(session_log, authored["sessions"], authored["chapters"], party,
+                                  authored.get("interludes", []))
     ledger = compute_company_ledger(party, session_log, trials, fortune_by_char)
     distinctions = compute_distinctions(party, authored["characters"])
     patron = compute_patron_die(fortune_by_char, party)
@@ -1252,6 +1278,7 @@ def compute_all(data: dict, authored: dict) -> dict:
     ascent = compute_ascent(data.get("xp_log"))
     latest = compute_latest(chronicle)
     recent = compute_recent(chronicle, n=2)
+    landing_interlude = compute_landing_interlude(chronicle)
     gauge = compute_gauge(ascent)
 
     char_auth_by_id = {a["id"]: a for a in authored["characters"]}
@@ -1300,6 +1327,7 @@ def compute_all(data: dict, authored: dict) -> dict:
         "ascent": ascent,
         "latest": latest,
         "recent": recent,
+        "landing_interlude": landing_interlude,
         "gauge": gauge,
         "road_ahead_digest": road_ahead_digest,
         "best_skill_by_id": best_skill_by_id,

@@ -16,7 +16,8 @@
     </div>
   </header>
   {%- for s in ch.sessions %}
-  <details class="chronicle-session"{% if is_latest_chapter and loop.last %} open{% endif %}>
+  {%- set is_latest = is_latest_chapter and loop.last %}
+  <details class="chronicle-session{% if is_latest %} is-latest{% endif %}"{% if is_latest %} open{% endif %}>
     <summary>
       <span class="chronicle-session-num">Session {{ s.label }}</span>
       <span class="chronicle-session-title">{{ s.title }}</span>
@@ -44,5 +45,43 @@
       {%- endif %}
     </div>
   </details>
+  {%- for i in s.interludes %}
+  {#- An interlude: a side account printed whole between sessions. Volo's
+      preface is plain text; the account's paragraphs are trusted HTML
+      (authored by hand in build/authored/interludes.json). #}
+  <details class="chronicle-session chronicle-interlude" id="interlude-{{ i.id }}">
+    <summary>
+      <span class="chronicle-session-num">Interlude</span>
+      <span class="chronicle-session-title">{{ i.title }}</span>
+      <span class="chronicle-session-kills-inline empty">&mdash;</span>
+      <span class="chronicle-session-iu">{{ i.iu_span }}</span>
+      <span class="chronicle-session-real"></span>
+    </summary>
+    <div class="chronicle-session-body">
+      <div class="chronicle-session-summary interlude-preface">{{ i.preface | paragraphs }}</div>
+      <div class="interlude-account">
+        {%- if i.route %}
+        <div class="interlude-route">{{ i.route }}</div>
+        {%- endif %}
+        {%- if i.prologue %}
+        <div class="interlude-prologue">
+          {%- for p in i.prologue %}
+          <p>{{ p | safe }}</p>
+          {%- endfor %}
+        </div>
+        {%- endif %}
+        {%- for d in i.days %}
+        <section class="interlude-day">
+          <div class="interlude-day-label">{{ d.day }}</div>
+          <h4 class="interlude-day-title">{{ d.title }}</h4>
+          {%- for p in d.paragraphs %}
+          <p>{{ p | safe }}</p>
+          {%- endfor %}
+        </section>
+        {%- endfor %}
+      </div>
+    </div>
+  </details>
+  {%- endfor %}
   {%- endfor %}
 </div>

@@ -998,5 +998,13 @@
     "method": "Longbow",
     "verse": "A zombie felled before it learned her name",
     "annotation": "Longbow &middot; patient shots, and the horde thinned by her hand"
+  },
+  {
+    "character": "lilac",
+    "date": "2026-11-29",
+    "creature": "Mantrap",
+    "method": "Longbow",
+    "verse": "A mantrap that fed once and was not fed again",
+    "annotation": "Longbow &middot; the garden kept its hunger, the arrow ended it"
   }
 ]

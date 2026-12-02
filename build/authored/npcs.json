@@ -418,5 +418,10 @@
     "name": "Na",
     "epithet": "younger brother of Princess Mwaxanaré and heir to the throne of Omu, who wears homemade aarakocra wings and sends paper gliders out over the jungle of Kir Sabal",
     "circle": "kir-sabal"
+  },
+  {
+    "name": "Zalkoré",
+    "epithet": "veiled queen of Omu, exiled to the northern dome of Nangalore, who would trade the black orchid only for something of equal beauty",
+    "circle": null
   }
 ]

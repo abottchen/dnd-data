@@ -25,8 +25,9 @@ Then write the chapter:
 - Narrated by Volo, with his voice, flourishes and asides, as in the previous entry. Signed `V.G.` on its own last line.
 - It picks up where the previous entry left off, as the next section of one long story. Characters, items and concepts the reader has already met are not re-introduced.
 - No game-mechanic language. Translate dice, spells-as-rules, hit points, turns and saves into narrative.
-- Quotes come from the transcript, recast into the chronicle's diction (no contractions, table chatter removed), with substance and tone preserved.
+- Quotes come from the transcript, recast into the chronicle's diction (no contractions, table chatter removed), with substance and tone preserved. Where the GM or a player stumbles, restarts a line or says the same thing twice, print the one line that was meant.
 - About the same length as the previous entry.
+- A place is told through what the characters notice and do there. Never set down the module's read-aloud description of a room, or the GM reading it in the transcript, as a list of its contents. Lead with what stopped whoever walked in, keep a detail or two, and let the rest arrive where the story uses it.
 - The session log shows what they did; the source material fleshes out the world around it. Use the source for colour, never to reveal what the party has not learned. Volo may hint that he knows more and promise it for a later chapter.
 - Nothing from DM-only material: `../dnd-toa/dm-notes-*.md`, the log's "DM notes" sections, or anything in the log marked as not reached this session.
 - No real player names anywhere (see Privacy in `CLAUDE.md`).

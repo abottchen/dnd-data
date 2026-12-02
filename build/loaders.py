@@ -91,4 +91,5 @@ def load_authored(build_dir: Path) -> dict:
         "npcs": read_or([], "npcs.json"),
         "characters": read_or([], "characters.json"),
         "site": read_or({}, "site.json"),
+        "interludes": read_or([], "interludes.json"),
     }

@@ -59,6 +59,28 @@
     {%- endif %}
   </section>
 
+  {%- if landing_interlude %}
+  {%- set li = landing_interlude %}
+  {#- The newest interlude, while it is recent (compute_landing_interlude).
+      Set in the interlude's own brine ink so it reads as a different
+      document from Volo's chapter above. The title link stretches over the
+      whole band; the script opens it in the Chronicle. -#}
+  <section class="interlude-band" aria-labelledby="ib-title">
+    <div class="ib-main">
+      <div class="ib-kind">An interlude, after Session {{ li.after_label }}</div>
+      <h3 class="ib-title" id="ib-title"><a href="#interlude-{{ li.id }}">{{ li.title }}</a></h3>
+      <p class="ib-lede">{{ li.lede }}</p>
+    </div>
+    <div class="ib-side">
+      <div class="ib-span">{{ li.iu_span }}</div>
+      {%- if li.route %}
+      <div class="ib-route">{{ li.route }}</div>
+      {%- endif %}
+      <span class="ib-cta" aria-hidden="true">Read the account</span>
+    </div>
+  </section>
+  {%- endif %}
+
   {%- if road_ahead_digest.direction or road_ahead_digest.known %}
   <div class="roadahead">
     <div class="roadahead-eyebrow">The Road Ahead</div>
