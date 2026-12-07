@@ -17,6 +17,23 @@
           + (opts.gloss ? ' tip-gloss' : '');
         el.innerHTML = html;
         el.classList.add('visible');
+        // Beside the anchor instead of above it, for rows in a table the
+        // reader is scanning: the card sits to the left, level with the row,
+        // and moves to the right only when the left has no room.
+        if (opts.side) {
+          const gap = opts.gap || 14, m = 8;
+          const r = anchor.getBoundingClientRect();
+          const w = el.offsetWidth, h = el.offsetHeight;
+          const fitsLeft = r.left - gap - w >= m;
+          el.classList.add(fitsLeft ? 'tip-left' : 'tip-right');
+          const cy = r.top + r.height / 2;
+          const top = Math.max(m + h / 2, Math.min(window.innerHeight - m - h / 2, cy));
+          el.style.left = (fitsLeft ? r.left - gap : r.right + gap) + 'px';
+          el.style.top = top + 'px';
+          // Keep the arrow on the row even when the card was nudged to fit.
+          el.style.setProperty('--arrow-y', (h / 2 + (cy - top)) + 'px');
+          return;
+        }
         // Clamp horizontally so long content never runs off-viewport.
         const margin = 8;
         const half = el.offsetWidth / 2;
@@ -144,8 +161,41 @@
 
       document.querySelectorAll('.chronicle-session-pip').forEach(attach);
 
-      // Bestiary tokens: same 5e.tools URL → placeholder fallback, no tooltip
-      // (the creature name is already a sibling element).
+      // Bestiary rows: what one is worth, who felled how many, and when.
+      document.querySelectorAll('.bestiary-list li[data-tip]').forEach(li => {
+        let t = {};
+        try { t = JSON.parse(li.getAttribute('data-tip') || '{}'); } catch (e) { t = {}; }
+        const count = parseInt(li.getAttribute('data-count') || '0', 10);
+        const show = () => {
+          let html = '<div class="tip-val tip-val-text">' + Tip.esc(li.getAttribute('data-name')) + '</div>';
+          html += '<div class="tip-ctx">CR ' + Tip.esc(t.cr) + ' &middot; ' + Number(t.xp || 0).toLocaleString('en-US') + ' XP'
+               + (count > 1 ? ' each' : '') + '</div>';
+          html += '<ul class="tip-list">';
+          (t.slayers || []).forEach(s => {
+            html += '<li><img class="tip-token" src="images/' + Tip.esc(s.image) + '" alt="">'
+                 + '<span class="creature">' + Tip.esc(s.name) + '</span>'
+                 + '<span class="tip-n">' + s.count + '</span></li>';
+          });
+          html += '</ul>';
+          if (t.first) {
+            html += '<div class="tip-ctx tip-when">' + (t.first === t.last
+              ? 'Felled ' + Tip.esc(t.first)
+              : Tip.esc(t.first) + ' to ' + Tip.esc(t.last)) + '</div>';
+          }
+          if (t.method) {
+            html += '<div class="tip-note">' + (count === 1
+              ? 'by ' + Tip.esc(t.method)
+              : 'most often by ' + Tip.esc(t.method) + ', ' + t.method_n + ' of ' + count) + '</div>';
+          }
+          Tip.show(li, html, { side: 'left', gap: 60 });
+        };
+        li.addEventListener('mouseenter', show);
+        li.addEventListener('mouseleave', () => Tip.hide());
+        li.addEventListener('focus', show);
+        li.addEventListener('blur', () => Tip.hide());
+      });
+
+      // Bestiary tokens: same 5e.tools URL → placeholder fallback.
       document.querySelectorAll('img.bestiary-token').forEach(img => {
         img.addEventListener('error', () => {
           const span = document.createElement('span');
@@ -663,19 +713,49 @@
         nodes.forEach(function (n) { n.style.transform = 'scale(1)'; });
         uptags.forEach(function (t) { t.style.opacity = 1; });
       } else {
+        // One clock for the line and its dots. The line is drawn with an
+        // ease-out (quick off the mark, labouring near the top), and each dot
+        // pops at the moment the line reaches it, so the whole climb takes
+        // CLIMB seconds however many awards there are. EASE approximates
+        // 1-(1-t)^2, whose inverse gives each dot's time from its distance
+        // along the path.
+        const START = 0.4, CLIMB = 2.8;
+        const EASE = 'cubic-bezier(0.5,1,0.89,1)';
+        let len = 0;
         if (line) {
-          const len = line.getTotalLength();
+          len = line.getTotalLength();
           line.style.strokeDasharray = len;
           line.style.strokeDashoffset = len;
           line.getBoundingClientRect();
-          line.style.transition = 'stroke-dashoffset 1.8s cubic-bezier(0.3,0.5,0.2,1) 0.4s';
+          line.style.transition = 'stroke-dashoffset ' + CLIMB + 's ' + EASE + ' ' + START + 's';
           line.style.strokeDashoffset = '0';
+        }
+        // Distance along the line at a given x (the line only moves rightward).
+        function lengthAtX(x) {
+          let lo = 0, hi = len;
+          for (let k = 0; k < 22; k++) {
+            const mid = (lo + hi) / 2;
+            if (line.getPointAtLength(mid).x < x) lo = mid; else hi = mid;
+          }
+          return hi;
+        }
+        function arrival(el, i, n) {
+          const frac = (line && len > 0)
+            ? lengthAtX(parseFloat(el.getAttribute('cx') || el.getAttribute('x')))  / len
+            : (n > 1 ? i / (n - 1) : 1);
+          return START + CLIMB * (1 - Math.sqrt(1 - Math.min(1, Math.max(0, frac))));
         }
         if (area) area.classList.add('drawn');
         if (proj) proj.classList.add('drawn');
         if (road) road.classList.add('drawn');
-        nodes.forEach(function (n) { n.classList.add('pop'); });
-        uptags.forEach(function (t) { t.classList.add('show'); });
+        nodes.forEach(function (n, i) {
+          n.style.animationDelay = arrival(n, i, nodes.length).toFixed(2) + 's';
+          n.classList.add('pop');
+        });
+        uptags.forEach(function (t, i) {
+          t.style.animationDelay = (arrival(t, i, uptags.length) + 0.2).toFixed(2) + 's';
+          t.classList.add('show');
+        });
         if (pulse) pulse.classList.add('run');
       }
 

@@ -147,22 +147,37 @@ CUSTOM_CREATURES = {
         # 3e Monster Manual II phoenix art, per the module's handout.
         "token_url": "https://static.wikia.nocookie.net/dungeonsdragons/images/8/8a/Phoenix_MM2_3e.jpg",
     },
+    # Tomb of Annihilation, Nangalore. Her 5etools entry is a `_copy` of the
+    # Medusa that carries no type or CR of its own (the loader does not follow
+    # `_copy`), and she ran at CR 9 at the table, not the Medusa's 6. The token
+    # is her own 5etools art, which the ToA entry does supply.
+    "Zalkoré": {
+        "name": "Zalkoré",
+        "type": "monstrosity",
+        "cr": "9",
+        "source": "ToA",
+        "hasToken": True,
+        "token": None,
+        "token_url": "https://5e.tools/img/bestiary/tokens/ToA/Zalkore.webp",
+    },
 }
 
 @functools.lru_cache(maxsize=2048)
 def bestiary_lookup(creature: str) -> Optional[dict]:
     """Return {name, type, cr, source, hasToken, token, token_url} for a creature, or None.
 
-    Falls back to CUSTOM_CREATURES for fully custom creatures, then to
+    CUSTOM_CREATURES is consulted first, then the 5etools bestiary, then
     CUSTOM_NPC_STATBLOCKS for named NPCs that borrow a standard stat block;
     a borrowed entry keeps the NPC's display name."""
+    # Custom records win over the bestiary: a 5etools entry can exist and still
+    # be unusable (Zalkoré's has no type or CR), or carry the wrong CR.
+    custom = CUSTOM_CREATURES.get(creature)
+    if custom is not None:
+        return custom
     by_name = _load_bestiary()
     entry = by_name.get(creature.casefold())
     if entry is not None:
         return entry
-    custom = CUSTOM_CREATURES.get(creature)
-    if custom is not None:
-        return custom
     statblock = CUSTOM_NPC_STATBLOCKS.get(creature)
     if statblock:
         base = by_name.get(statblock.casefold())

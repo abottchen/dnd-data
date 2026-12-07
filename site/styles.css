@@ -1188,6 +1188,19 @@ main > article > section.proficiencies,
   border-top-color: var(--brass-dim);
 }
 
+/* Side placement (Tip.show opts.side): level with the anchor, arrow on the
+   edge that faces it. */
+.dice-tooltip.tip-left  { transform: translate(-100%, -50%); }
+.dice-tooltip.tip-right { transform: translate(0, -50%); }
+.dice-tooltip.tip-left::after,
+.dice-tooltip.tip-right::after {
+  top: var(--arrow-y, 50%);
+  transform: translateY(-50%);
+  border-color: transparent;
+}
+.dice-tooltip.tip-left::after  { left: 100%; border-left-color: var(--brass-dim); }
+.dice-tooltip.tip-right::after { left: auto; right: 100%; border-right-color: var(--brass-dim); }
+
 .dice-tooltip .tip-val {
   font-family: 'Cormorant Garamond', serif;
   font-size: 26px;
@@ -1488,19 +1501,21 @@ main > article > section.proficiencies,
 /* ─────────────────────────────────────────────────────────────────
    Bestiary
    ───────────────────────────────────────────────────────────────── */
+/* A three-column register. Kinds are set as ledger lines (token, name, a
+   dotted leader, the count) and the type groups flow down the columns, so the
+   section grows a third as fast as the old two-up panels, where every kill
+   was its own dagger and every kind a 57px row. */
 .bestiary-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-  gap: 1px;
-  background: var(--rule);
-  border: 1px solid var(--rule-strong);
+  columns: 3 250px;
+  column-gap: 44px;
+  column-rule: 1px solid var(--rule);
   max-width: 1180px;
   margin: 0 auto;
 }
 
 .bestiary-group {
-  background: var(--ink-soft);
-  padding: 24px 28px;
+  break-inside: avoid;
+  padding-bottom: 30px;
 }
 
 .bestiary-group-label {
@@ -1509,9 +1524,9 @@ main > article > section.proficiencies,
   letter-spacing: 3px;
   text-transform: uppercase;
   color: var(--brass);
-  margin-bottom: 16px;
-  border-bottom: 1px solid var(--rule);
-  padding-bottom: 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--rule-strong);
+  padding-bottom: 6px;
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -1529,19 +1544,16 @@ main > article > section.proficiencies,
 .bestiary-list { list-style: none; }
 
 .bestiary-list li {
-  display: grid;
-  grid-template-columns: 32px 1fr auto;
-  gap: 14px;
+  display: flex;
   align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--rule);
+  gap: 10px;
+  padding: 4px 0;
 }
 
-.bestiary-list li:last-child { border-bottom: none; }
-
 .bestiary-token {
-  width: 32px;
-  height: 32px;
+  flex: none;
+  width: 26px;
+  height: 26px;
   display: block;
   border-radius: 50%;
   object-fit: cover;
@@ -1557,17 +1569,64 @@ main > article > section.proficiencies,
 
 .bestiary-creature {
   font-family: 'EB Garamond', serif;
-  font-size: 18px;
+  font-size: 17px;
+  line-height: 1.2;
   color: var(--paper);
 }
 
-.bestiary-marks {
-  font-family: 'Cormorant Garamond', serif;
-  color: var(--brass);
-  font-size: 18px;
-  letter-spacing: 4px;
-  line-height: 1;
+/* The same loupe as the Chronicle's kill pips: the row lifts its seal. It
+   grows from its right edge, out into the column gutter, so the name beside
+   it stays readable. */
+.bestiary-list li { cursor: help; outline: none; }
+img.bestiary-token {
+  position: relative;
+  z-index: 0;
+  transform-origin: right center;
+  transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1.5),
+              box-shadow 0.18s ease;
 }
+.bestiary-list li:hover img.bestiary-token,
+.bestiary-list li:focus-visible img.bestiary-token {
+  transform: scale(2.7);
+  z-index: 6;
+  box-shadow: 0 0 0 1.5px var(--brass-hi), 0 8px 22px rgba(0, 0, 0, 0.6);
+}
+.bestiary-list li:hover .bestiary-creature,
+.bestiary-list li:focus-visible .bestiary-creature { color: var(--brass-hi); }
+.bestiary-list li:hover .bestiary-leader,
+.bestiary-list li:focus-visible .bestiary-leader { border-bottom-color: var(--brass); }
+
+/* Hover card: the slayers' counts sit flush right. */
+.dice-tooltip .tip-list li .tip-n {
+  margin-left: auto;
+  padding-left: 18px;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--brass);
+  font-variant-numeric: tabular-nums;
+}
+.dice-tooltip .tip-when { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--rule); }
+
+/* The leader that carries the eye from the name to its count. */
+.bestiary-leader {
+  flex: 1;
+  min-width: 16px;
+  align-self: flex-end;
+  margin-bottom: 7px;
+  border-bottom: 1px dotted var(--rule-strong);
+}
+
+.bestiary-marks {
+  flex: none;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1;
+  color: var(--brass);
+  font-variant-numeric: tabular-nums;
+}
+.bestiary-marks::after { content: '\2009\271D'; font-weight: 400; font-size: 15px; color: var(--brass-dim); }
 
 /* ─────────────────────────────────────────────────────────────────
    Chronicle
@@ -1736,6 +1795,7 @@ img.chronicle-session-pip:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .chronicle-session-pip { transition: none; }
+  img.bestiary-token { transition: none; }
 }
 
 .chronicle-session {
@@ -1924,77 +1984,84 @@ img.chronicle-session-pip:focus-visible {
    ───────────────────────────────────────────────────────────────── */
 .distinctions {
   display: grid;
-  grid-template-columns: 80px 1fr auto;
-  gap: 28px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 56px;
   max-width: 980px;
   margin: 0 auto;
 }
+
+/* One honour: the bearer's miniature and name on the left, the crown and
+   what earned it on the right. Entries sit two abreast, so the cited fact can
+   wrap under its crown; it used to be a third no-wrap column that grew with
+   its longest line and squeezed the titles. */
+.distinction {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  column-gap: 22px;
+  align-items: start;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* No rule under the last row, whether it holds one entry or two. */
+@media (min-width: 901px) {
+  .distinction:nth-last-child(-n+2):nth-child(odd),
+  .distinction:nth-last-child(-n+2):nth-child(odd) ~ .distinction { border-bottom: none; }
+}
+
+.distinction-bearer { text-align: center; }
 
 .distinction-portrait {
   width: 64px;
   height: 64px;
   display: block;
+  margin: 0 auto;
   border-radius: 50%;
   object-fit: cover;
 }
 
-.distinction-portrait-wrap {
-  padding: 18px 0;
-  border-bottom: 1px solid var(--rule);
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-}
-
-.distinction-portrait-wrap:last-of-type { border-bottom: none; }
-
-.distinction-title-wrap {
-  padding: 18px 0;
-  border-bottom: 1px solid var(--rule);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.distinction-title-wrap:last-of-type { border-bottom: none; }
-
 .distinction-name {
   font-family: 'Cormorant Garamond', serif;
   font-weight: 600;
-  font-size: 22px;
+  font-size: 16px;
+  color: var(--paper);
+  line-height: 1.1;
+  margin-top: 8px;
+}
+
+.distinction-crown {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
+  font-size: 27px;
   color: var(--brass);
-  line-height: 1;
+  line-height: 1.05;
+  margin-top: 2px;
 }
 
 .distinction-title {
   font-family: 'EB Garamond', serif;
   font-style: italic;
   font-size: 17px;
+  line-height: 1.35;
   color: var(--paper);
-  margin-top: 6px;
+  margin-top: 7px;
 }
-
-.distinction-detail-wrap {
-  padding: 18px 0;
-  border-bottom: 1px solid var(--rule);
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-}
-
-.distinction-detail-wrap:last-of-type { border-bottom: none; }
 
 .distinction-detail {
   font-family: 'IBM Plex Sans', sans-serif;
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
+  font-size: 12.5px;
+  line-height: 1.5;
   color: var(--paper-dim);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  margin-top: 10px;
 }
 
 .distinction-detail b { color: var(--paper); font-weight: 500; }
+
+@media (max-width: 900px) {
+  .distinctions { grid-template-columns: minmax(0, 1fr); }
+  .distinction:last-child { border-bottom: none; }
+}
 
 /* ─────────────────────────────────────────────────────────────────
    Silent Roll
@@ -2791,7 +2858,7 @@ img.chronicle-session-pip:focus-visible {
 .ascent-tickmark { stroke: var(--rule-strong); stroke-width: 1; opacity: 0.7; }
 
 .ascent-area  { fill: url(#ascentFill); opacity: 0; }
-.ascent-area.drawn { opacity: 1; transition: opacity 0.9s ease 0.4s; }
+.ascent-area.drawn { opacity: 1; transition: opacity 1.6s ease 0.6s; }
 
 .ascent-line {
   fill: none;
@@ -2809,7 +2876,7 @@ img.chronicle-session-pip:focus-visible {
   stroke-dasharray: 3 6;
   opacity: 0;
 }
-.ascent-projection.drawn { opacity: 0.7; transition: opacity 0.8s ease 1.6s; }
+.ascent-projection.drawn { opacity: 0.7; transition: opacity 0.8s ease 3.1s; }
 
 .ascent-roadtext {
   fill: var(--paper-dim);
@@ -2819,7 +2886,7 @@ img.chronicle-session-pip:focus-visible {
   text-transform: uppercase;
   opacity: 0;
 }
-.ascent-roadtext.drawn { opacity: 0.85; transition: opacity 0.8s ease 1.8s; }
+.ascent-roadtext.drawn { opacity: 0.85; transition: opacity 0.8s ease 3.3s; }
 .ascent-roadtext .big {
   font-family: 'Cormorant Garamond', serif;
   font-size: 22px;
@@ -2872,7 +2939,7 @@ img.chronicle-session-pip:focus-visible {
   transform-origin: center;
   opacity: 0;
 }
-.ascent-pulse.run { animation: ascentPulse 2.6s ease-out infinite 2.2s; }
+.ascent-pulse.run { animation: ascentPulse 2.6s ease-out infinite 3.4s; }
 @keyframes ascentPulse {
   0%   { transform: scale(0.7); opacity: 0.8; }
   70%  { transform: scale(3);   opacity: 0; }

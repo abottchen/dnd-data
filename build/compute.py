@@ -15,7 +15,7 @@ from typing import Optional
 from . import inventory
 from .paths import REPO_ROOT
 from .validators import kill_key
-from .bestiary import (bestiary_lookup, XP_BY_CR, _kill_xp, _kill_cr,
+from .bestiary import (xp_for_cr, bestiary_lookup, XP_BY_CR, _kill_xp, _kill_cr,
                        CUSTOM_CREATURE_TOKENS)
 
 def _method_group(method: str) -> str:
@@ -418,6 +418,7 @@ def compute_other_dice(events: list) -> list[dict]:
 _ASCENT_W, _ASCENT_H = 1000, 440
 _ASCENT_ML, _ASCENT_MR, _ASCENT_MT, _ASCENT_MB = 60, 128, 26, 52
 _ASCENT_TICK_GAP = 72   # min viewBox-units between x-axis month labels
+_ASCENT_LVL_GAP = 34    # min viewBox-units between right-hand level labels
 
 
 def compute_ascent(xp_log: Optional[dict]) -> Optional[dict]:
@@ -487,6 +488,19 @@ def compute_ascent(xp_log: Optional[dict]) -> Optional[dict]:
         if v > ymax:
             break
         thresholds.append({"v": v, "lvl": _to_roman(l), "y": fy(v), "top": v == ymax})
+
+    # Level thresholds roughly double, so on this linear axis the early ones
+    # bunch up against the baseline and their right-hand labels collide. Label
+    # from the top down and leave a threshold unlabelled when it would sit
+    # within a label's height of the one above. Its rule is still drawn, and
+    # the level is still named on the line itself where the party crossed it.
+    # Once one is dropped, so is everything beneath it: "IV, then II" with III
+    # missing reads as a mistake, where a clean cut-off does not.
+    last_y, cut = None, False
+    for t in reversed(thresholds):
+        cut = cut or (last_y is not None and t["y"] - last_y < _ASCENT_LVL_GAP)
+        t["labelled"] = not cut
+        last_y = t["y"]
 
     # x-axis time labels. The axis is ordinal — deeds sit at even intervals,
     # not proportional to date — so stamping every session's full "DD MON YYYY"
@@ -1000,9 +1014,15 @@ def compute_constellation(party: dict, fortune_by_char: dict, trials: dict) -> d
     }
 
 def compute_bestiary(party: dict) -> list[dict]:
-    """Group every kill by creature type, then by creature name within type."""
+    """Group every kill by creature type, then by creature name within type.
+
+    Each creature also carries `tip`, the hover card's facts: its CR and the XP
+    one is worth, who felled how many (most first), the first and last dates
+    one fell, and the commonest method when one stands out."""
     by_type: dict[str, dict[str, int]] = {}
     token_by_name: dict[str, Optional[str]] = {}
+    cr_by_name: dict[str, str] = {}
+    kills_by_name: dict[str, list[dict]] = {}
     for m in party.get("members", []):
         for k in m.get("kills", []):
             info = bestiary_lookup(k["creature"])
@@ -1013,6 +1033,42 @@ def compute_bestiary(party: dict) -> list[dict]:
             by_type.setdefault(t, {}).setdefault(n, 0)
             by_type[t][n] += 1
             token_by_name.setdefault(n, info.get("token_url"))
+            cr_by_name.setdefault(n, _kill_cr(k["creature"]))
+            kills_by_name.setdefault(n, []).append({
+                "who": m.get("name") or m["id"].title(),
+                "image": m.get("image", ""),
+                "date": k.get("date", ""),
+                "method": (k.get("method") or "").strip(),
+            })
+
+    def tip(n: str) -> dict:
+        ks = kills_by_name[n]
+        slayers: dict[str, dict] = {}
+        for k in ks:
+            s = slayers.setdefault(k["who"], {"name": k["who"], "image": k["image"], "count": 0})
+            s["count"] += 1
+        dates = sorted(k["date"] for k in ks if k["date"])
+        methods: dict[str, int] = {}
+        for k in ks:
+            if k["method"]:
+                methods[k["method"]] = methods.get(k["method"], 0) + 1
+        top = sorted(methods.items(), key=lambda kv: (-kv[1], kv[0].lower()))
+        # Name a method only when it is the single kill's, or a clear favourite.
+        method = ""
+        if len(ks) == 1 and top:
+            method = top[0][0]
+        elif top and top[0][1] >= 2 and (len(top) == 1 or top[0][1] > top[1][1]):
+            method = top[0][0]
+        cr = cr_by_name[n]
+        return {
+            "cr": cr,
+            "xp": xp_for_cr(cr),
+            "slayers": sorted(slayers.values(), key=lambda s: (-s["count"], s["name"].lower())),
+            "first": _short_date(dates[0]) if dates else "",
+            "last": _short_date(dates[-1]) if dates else "",
+            "method": method,
+            "method_n": methods.get(method, 0),
+        }
 
     groups = []
     for t in by_type.keys():
@@ -1020,7 +1076,7 @@ def compute_bestiary(party: dict) -> list[dict]:
         groups.append({
             "type": t,
             "total": sum(c for _, c in creatures),
-            "creatures": [{"name": n, "count": c, "token_url": token_by_name.get(n)}
+            "creatures": [{"name": n, "count": c, "token_url": token_by_name.get(n), "tip": tip(n)}
                           for n, c in creatures],
         })
     groups.sort(key=lambda g: (-g["total"], g["type"].lower()))

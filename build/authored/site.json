@@ -31,10 +31,6 @@
         "gloss": "Vex carries the pair, and Azlund waits at the other end."
       },
       {
-        "name": "The Yuan-ti's Door",
-        "gloss": "a yuan-ti drew blood and fled within."
-      },
-      {
         "name": "Vorn's Cube",
         "gloss": "lit up at the edge of Omu and woke Vorn to half his strength."
       }
@@ -47,6 +43,10 @@
       {
         "name": "The Heart of the Wild",
         "gloss": "pried from the Forsaken Tree once Kolate fell and handed to Xhosala for purifying, though Wickles may have swallowed whatever lived inside it."
+      },
+      {
+        "name": "The Yuan-ti's Door",
+        "gloss": "a yuan-ti drew blood and fled within."
       }
     ],
     "direction": "The company flew to Omu on Asharra's borrowed wings and now stands at the sunken city's southwest entrance, where the Kir Sabal guards marked a way in."

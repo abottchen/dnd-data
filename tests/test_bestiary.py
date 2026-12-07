@@ -70,3 +70,14 @@ def test_blightwalker_is_custom_cr3_undead(bestiary_dir):
     assert info["cr"] == "3"
     assert info["token_url"] == "images/tokens/blightwalker.webp"
     assert _kill_xp("Blightwalker") == 700
+
+def test_zalkore_custom_record_beats_copy_entry(bestiary_dir):
+    # Her 5etools entry is a `_copy` of the Medusa with no type or CR of its
+    # own, so the custom record must win over the bestiary hit. It keeps her
+    # own 5etools token.
+    from build.bestiary import _kill_xp
+    info = bestiary_lookup("Zalkoré")
+    assert info["type"] == "monstrosity"
+    assert info["cr"] == "9"
+    assert info["token_url"] == "https://5e.tools/img/bestiary/tokens/ToA/Zalkore.webp"
+    assert _kill_xp("Zalkoré") == 5000
