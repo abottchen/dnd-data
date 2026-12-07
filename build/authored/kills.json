@@ -1006,5 +1006,45 @@
     "method": "Longbow",
     "verse": "A mantrap that fed once and was not fed again",
     "annotation": "Longbow &middot; the garden kept its hunger, the arrow ended it"
+  },
+  {
+    "character": "vex",
+    "date": "2026-12-06",
+    "creature": "Zalkoré",
+    "method": "Scimitar",
+    "verse": "A queen of dust who called for help and was not saved",
+    "annotation": "Scimitar &middot; the blow landed blind, and the spear fell in the same breath"
+  },
+  {
+    "character": "vex",
+    "date": "2026-12-06",
+    "creature": "Eblis",
+    "method": "Breath Weapon (Fire)",
+    "verse": "An eblis scorched out of the dark of her court",
+    "annotation": "Breath Weapon &middot; fire from a blindfolded throat"
+  },
+  {
+    "character": "urida",
+    "date": "2026-12-06",
+    "creature": "Eblis",
+    "method": "Fireball",
+    "verse": "Eblis caught together in a bloom of red light",
+    "annotation": "Fireball &middot; the chamber took the heat and kept the ash"
+  },
+  {
+    "character": "urida",
+    "date": "2026-12-06",
+    "creature": "Eblis",
+    "method": "Fire Bolt",
+    "verse": "One eblis left smoking where it hovered",
+    "annotation": "Fire Bolt &middot; a single spark, finishing what the blast began"
+  },
+  {
+    "character": "lilac",
+    "date": "2026-12-06",
+    "creature": "Eblis",
+    "method": "Longbow",
+    "verse": "Eblis felled in the dim, never nearer than an arrow's reach",
+    "annotation": "Longbow &middot; shafts loosed steady while others looked away"
   }
 ]

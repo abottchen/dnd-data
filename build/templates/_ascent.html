@@ -47,8 +47,10 @@
 
       {%- for t in ascent.thresholds %}
       <line class="ascent-threshold{% if t.top %} top{% endif %}" x1="{{ ascent.plot_left }}" y1="{{ t.y }}" x2="{{ ascent.plot_right }}" y2="{{ t.y }}"/>
+      {%- if t.labelled %}
       <text class="ascent-lvl-tag" x="{{ ascent.plot_right + 16 }}" y="{{ t.y - 2 }}">Lv {{ t.lvl }}</text>
       <text class="ascent-lvl-xp" x="{{ ascent.plot_right + 16 }}" y="{{ t.y + 11 }}">{{ "{:,}".format(t.v) }} XP</text>
+      {%- endif %}
       {%- endfor %}
 
       <line class="ascent-axis" x1="{{ ascent.plot_left }}" y1="{{ ascent.ybase }}" x2="{{ ascent.plot_right }}" y2="{{ ascent.ybase }}"/>
@@ -71,8 +73,8 @@
       <line class="ascent-guide" x1="0" y1="0" x2="0" y2="0"/>
 
       {%- for n in ascent.nodes %}
-      <circle class="ascent-node t-{{ n.type or 'none' }}{% if n.up %} up halo{% endif %}" cx="{{ n.cx }}" cy="{{ n.cy }}" r="{{ n.r }}" style="animation-delay:{{ '%.2f'|format(0.7 + n.i * 0.13) }}s"/>
-      {%- if n.up %}<text class="ascent-uptag" x="{{ n.cx }}" y="{{ n.cy - 16 }}" style="animation-delay:{{ '%.2f'|format(1.0 + n.i * 0.13) }}s">Lv {{ n.up }}</text>{% endif %}
+      <circle class="ascent-node t-{{ n.type or 'none' }}{% if n.up %} up halo{% endif %}" cx="{{ n.cx }}" cy="{{ n.cy }}" r="{{ n.r }}"/>
+      {%- if n.up %}<text class="ascent-uptag" x="{{ n.cx }}" y="{{ n.cy - 16 }}">Lv {{ n.up }}</text>{% endif %}
       <circle class="ascent-hit" cx="{{ n.cx }}" cy="{{ n.cy }}" r="18"
               data-i="{{ n.i }}" data-cx="{{ n.cx }}" data-cy="{{ n.cy }}" data-ybase="{{ ascent.ybase }}"
               data-gain="{{ n.gain }}" data-total="{{ n.total }}" data-type="{{ n.type or '' }}"
