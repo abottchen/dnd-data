@@ -28,7 +28,7 @@
     "distinction_detail": "<b>12</b> kills in a single session &middot; no other hand has claimed more than <b>4</b> in a night",
     "archetype_badge": {
       "archetype": "apothecary",
-      "inscription": "She keeps three dozen Ohelo berries against the small hurts, and one vial of true healing saved only for the wound that finally frightens her."
+      "inscription": "Thirty-four Ohelo berries ride in her pockets, a single hit point apiece, and she smells so thoroughly of bug grease that the jungle gnats have stopped trying."
     },
     "distinction_basis": {
       "kind": "mechanical",
@@ -61,9 +61,9 @@
     "epithet": "of the Tabaxi, who lets the bowstring do all her speaking",
     "reliquary_header": "Felled before they drew near",
     "constellation_epithet": "ever at the hunt, the soft-pawed shot",
-    "distinction_title": "The Even Ledger",
-    "distinction_subtitle": "whose crit successes and crit fails have come out exactly level",
-    "distinction_detail": "<b>26</b> crit successes beside <b>26</b> crit fails &middot; the only hand in the company whose dice balance to the last one",
+    "distinction_title": "The Keen Draw",
+    "distinction_subtitle": "whose crit successes outnumber every hand's but one",
+    "distinction_detail": "<b>26</b> crit successes &middot; second only to Grieg's <b>35</b> in the company",
     "archetype_badge": {
       "archetype": "naturalist",
       "inscription": "A sprig of mistletoe rides on her belt, tied with ribbon, and she reads the trail through it long before she lets an arrow fly."
@@ -99,13 +99,15 @@
     "epithet": "of the Gnarlborn, raised to fight the rot that infests this land",
     "reliquary_header": "Taken down at the root",
     "constellation_epithet": "a quiet star, its light still gathering",
-    "distinction_title": "The Widest Swing",
-    "distinction_subtitle": "whose d20 swings wider than any other hand's at the table",
-    "distinction_detail": "<b>6.2</b> spread across his d20 rolls &middot; the widest swing in the company",
+    "distinction_title": "Back From Stone",
+    "distinction_subtitle": "who met Zalkoré's gaze and was turned to stone, then brought back to flesh by a charm",
+    "distinction_detail": "Turned to stone by Zalkoré's gaze in session <b>37</b> &middot; restored with a Charm of Restoration before the party left her lair",
     "distinction_basis": {
-      "kind": "mechanical",
-      "atom": "is_party_swingiest",
-      "value": true
+      "kind": "narrative",
+      "sessions": [
+        37
+      ],
+      "note": "met Zalkoré's gaze, petrified, then restored by a charm"
     },
     "sworn_creed": "joined in body to a living partner, and the two take the rot's measure as one",
     "archetype_badge": {

@@ -3,12 +3,12 @@
   "page_subtitle": "A ledger of those who walk &middot; and those they have laid down",
   "intro_epithet": "Five travellers and a storyteller, bound to a doomed road",
   "footnote": "The names above are the names given &middot; the ones who fell were given no names",
-  "refreshed_through_session": 36,
+  "refreshed_through_session": 37,
   "road_ahead": {
     "known": [
       {
         "name": "The Ring of Winter",
-        "gloss": "on Artus Cimber's hand, gone north with the Heart and promised to Kir Sabal a week behind the company."
+        "gloss": "on the hand of Artus Cimber, who has caught up with the company and travels with them to Omu."
       },
       {
         "name": "The Soulmonger",
@@ -33,6 +33,10 @@
       {
         "name": "The Yuan-ti's Door",
         "gloss": "a yuan-ti drew blood and fled within."
+      },
+      {
+        "name": "Vorn's Cube",
+        "gloss": "lit up at the edge of Omu and woke Vorn to half his strength."
       }
     ],
     "was_known": [
@@ -45,7 +49,7 @@
         "gloss": "pried from the Forsaken Tree once Kolate fell and handed to Xhosala for purifying, though Wickles may have swallowed whatever lived inside it."
       }
     ],
-    "direction": "Asharra can give the company ten days of flight to reach Omu if they bring her a black orchid, so they have gone south by river to the drowned royal gardens of Nangalore, where crane monstrosities keep the only one she knows of."
+    "direction": "The company flew to Omu on Asharra's borrowed wings and now stands at the sunken city's southwest entrance, where the Kir Sabal guards marked a way in."
   },
   "gm": {
     "name": "The Dungeon Master",

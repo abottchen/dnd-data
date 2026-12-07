@@ -13,27 +13,37 @@ The target session is the argument if one was given, otherwise the last entry in
 
 Read, in this order:
 
-- The session N entry in `data/session-log.json`. This says what the party did. It is the authority on events when it and the transcript disagree.
-- The previous session's entry in `build/authored/sessions.json`. This is the voice, the length, and the place the story left off.
+- The session N entry in `data/session-log.json`. This says what the party did. When it and the transcript disagree, ask the user why.
+- The previous session's entry in `build/authored/sessions.json`. This is the voice and the place the story left off.
 - `data/party.json` for the current party.
 - The table transcript for the session's real date: `data/transcripts/session-YYYY-MM-DD.txt`, or `../dnd-toa/scribe/transcripts/` if it has not been copied over yet. Read all of it. It supplies specific detail and quotable lines.
 - The source material in `../dnd-toa` for the places, NPCs and events the session touched: `data/5etools/adventure-toa.json` (Tomb of Annihilation), `docs/Lost City of Mezro.md`, `docs/A City on the Edge.md`. Search it for the session's names; don't read it whole. Work out where the party stands in each storyline.
 
 Then write the chapter:
 
+- Before writing, identify the big things that happened in the session, the ones that need detailed storytelling, and go into depth on those.
 - A compelling narrative of everything the party did in the session, in the form of an action-oriented fantasy novel like The Lord of the Rings. Paint a vivid picture of the world and treat the characters as the epic heroes of the story.
 - Narrated by Volo, with his voice, flourishes and asides, as in the previous entry. Signed `V.G.` on its own last line.
 - It picks up where the previous entry left off, as the next section of one long story. Characters, items and concepts the reader has already met are not re-introduced.
 - No game-mechanic language. Translate dice, spells-as-rules, hit points, turns and saves into narrative.
-- Quotes come from the transcript, recast into the chronicle's diction (no contractions, table chatter removed), with substance and tone preserved. Where the GM or a player stumbles, restarts a line or says the same thing twice, print the one line that was meant.
-- About the same length as the previous entry.
+- Quotes come from the transcript, recast into the chronicle's diction (no contractions, table chatter removed), with substance and tone preserved. If a line already sounds like its character, keep it. If it does not, rewrite it the way that character would say it. Where the GM or a player stumbles, restarts a line or says the same thing twice, print the one line that was meant.
+- Where the party talks something over, prefer the characters' own lines from the transcript to a summary of what was said. If you can't tell who said a line, ask the user.
+- Aim for about 3000 words, and try to stay under 4000. Smaller events that don't move the plot go in the silent roll instead of the prose.
 - A place is told through what the characters notice and do there. Never set down the module's read-aloud description of a room, or the GM reading it in the transcript, as a list of its contents. Lead with what stopped whoever walked in, keep a detail or two, and let the rest arrive where the story uses it.
+- Check significant references to earlier events, dates, or things the party already knows against the whole session log, not just the first mention you find. Work out elapsed time from the log's dates, not from what was said at the table.
 - The session log shows what they did; the source material fleshes out the world around it. Use the source for colour, never to reveal what the party has not learned. Volo may hint that he knows more and promise it for a later chapter.
+- The story is told from the perspective of what the party knows, or thinks it knows, at the time the scene is playing. Volo can have asides where he claims to know more now, since he writes after the fact, but the party does not.
 - Nothing from DM-only material: `../dnd-toa/dm-notes-*.md`, the log's "DM notes" sections, or anything in the log marked as not reached this session.
 - No real player names anywhere (see Privacy in `CLAUDE.md`).
 - Plain paragraphs separated by blank lines, no headings. A major scene change gets a paragraph of `* * *`.
 
 Save it as `build/.chronicle/session-N/story.md`: a `# Title` line, the paragraphs, then `## Silent roll` with `- ` items or `(none)`.
+
+The silent roll:
+
+- It lists things that happened in the session but are not interesting from a storytelling perspective: real events, too small to spend words on. One short bullet each.
+- It is not a list of items picked up, and not a record of who killed what. The site already has the inventory and the kill log. If an item or a kill is significant enough to mention, it belongs in the story.
+- Nothing in it repeats what the story already says.
 
 If something is unclear, ask the user rather than guessing. When the draft is done, report where the party stands in each storyline, the judgement calls you made, and anything you could not pin down.
 
