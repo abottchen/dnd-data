@@ -3,7 +3,7 @@
   "page_subtitle": "A ledger of those who walk &middot; and those they have laid down",
   "intro_epithet": "Five travellers and a storyteller, bound to a doomed road",
   "footnote": "The names above are the names given &middot; the ones who fell were given no names",
-  "refreshed_through_session": 37,
+  "refreshed_through_session": 38,
   "road_ahead": {
     "known": [
       {
@@ -49,7 +49,7 @@
         "gloss": "a yuan-ti drew blood and fled within."
       }
     ],
-    "direction": "The company flew to Omu on Asharra's borrowed wings and now stands at the sunken city's southwest entrance, where the Kir Sabal guards marked a way in."
+    "direction": "The company has entered Omu to hunt the puzzle cubes kept in the shrines of the trickster gods, with Shagambi's cube already won and a rescued scribe, Orvex Ocrammas, pointing the way to the rest."
   },
   "gm": {
     "name": "The Dungeon Master",
@@ -141,7 +141,8 @@
     "Asharra",
     "Princess Mwaxanaré",
     "Na",
-    "Zalkoré"
+    "Zalkoré",
+    "Orvex"
   ],
   "not_npcs": [
     {

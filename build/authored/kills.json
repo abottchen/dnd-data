@@ -1046,5 +1046,13 @@
     "method": "Longbow",
     "verse": "Eblis felled in the dim, never nearer than an arrow's reach",
     "annotation": "Longbow &middot; shafts loosed steady while others looked away"
+  },
+  {
+    "character": "lilac",
+    "date": "2026-12-13",
+    "creature": "Clay Gladiator",
+    "method": "Longbow",
+    "verse": "Clay gladiators, two, who guarded the pit and fell apart",
+    "annotation": "Longbow &middot; the guardians of Shagambi's shrine, unmade at range"
   }
 ]
