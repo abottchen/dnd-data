@@ -5,10 +5,10 @@
         <div class="identity">
           <div class="name">{{ member.name }}</div>
           <div class="epithet">{{ characters_authored[member.id].epithet | safe }}</div>
-          {%- set tier_labels = ["First", "Second", "Third", "Fourth", "Fifth"] %}
+          {%- set tier_labels = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth", "Eleventh", "Twelfth", "Thirteenth", "Fourteenth", "Fifteenth", "Sixteenth", "Seventeenth", "Eighteenth", "Nineteenth", "Twentieth"] %}
           {%- set lvl = (member.level | int) %}
           {%- if lvl < 1 %}{% set lvl = 1 %}{% endif %}
-          {%- if lvl > 5 %}{% set lvl = 5 %}{% endif %}
+          {%- if lvl > 20 %}{% set lvl = 20 %}{% endif %}
           <div class="meta">{{ member.class }} &middot; {{ tier_labels[lvl - 1] }} Tier &middot; {{ member.background }}</div>
           {%- if member.subclass %}
           {%- set sigil = sworn_sigil(member.subclass) %}
