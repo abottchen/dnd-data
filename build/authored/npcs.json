@@ -423,5 +423,10 @@
     "name": "Zalkoré",
     "epithet": "veiled queen of Omu, exiled to the northern dome of Nangalore, who would trade the black orchid only for something of equal beauty and fell to Vex's scimitar",
     "circle": null
+  },
+  {
+    "name": "Orvex",
+    "epithet": "scribe and translator of Luskan, dug from the rubble of a walled compound in Omu after his employers left him buried, who now walks with the company and reads the shrines aloud",
+    "circle": "companions"
   }
 ]
