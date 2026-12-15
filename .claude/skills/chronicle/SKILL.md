@@ -45,7 +45,50 @@ The silent roll:
 - It is not a list of items picked up, and not a record of who killed what. The site already has the inventory and the kill log. If an item or a kill is significant enough to mention, it belongs in the story.
 - Nothing in it repeats what the story already says.
 
-If something is unclear, ask the user rather than guessing. When the draft is done, report where the party stands in each storyline, the judgement calls you made, and anything you could not pin down.
+If something is unclear, ask the user rather than guessing.
+
+### Reviewer
+
+Before the draft goes to the user, have it checked by a reviewer that did not write it. Dispatch one sub-agent (`subagent_type: "general-purpose"`, `model: "opus"`; never a fork, which would inherit this conversation). Its prompt is the body below with the bracketed fields filled in, and nothing else: no summary of the session, no account of how the draft was written, no opinion of it.
+
+    You are reviewing a draft chapter of a D&D campaign chronicle. You
+    did not write it. Read these:
+
+    - the guidance the draft must meet: [repo]/.claude/skills/chronicle/SKILL.md
+      (the "1. Draft" section, down to "### Reviewer")
+    - the draft: [repo]/build/.chronicle/session-[N]/story.md
+    - the session log: [repo]/data/session-log.json (session [N] is the
+      one under review; the earlier entries are for checking past events)
+    - the table transcript: [transcript path]
+    - the Chronicle as published so far: [repo]/build/authored/sessions.json
+    - source material, to search by name and not read whole:
+      [dnd-toa]/data/5etools/adventure-toa.json,
+      [dnd-toa]/docs/Lost City of Mezro.md,
+      [dnd-toa]/docs/A City on the Edge.md
+
+    Read the draft paragraph by paragraph against every rule in the
+    guidance. In particular, flag:
+
+    - any detail you cannot trace to the log, the transcript or the
+      source material
+    - any line or motive that may have been table talk and not
+      something said or done in character
+    - anything the party would not know at that point, or already
+      knows and is shown not knowing
+    - anything introduced in an earlier entry and introduced again
+    - anything from DM-only material
+
+    Return a list of findings. For each: the paragraph (count from the
+    first paragraph after the title), the text, the rule it breaks and
+    your evidence, with a transcript timestamp or log session where
+    there is one. Say when you are unsure. If a paragraph is fine, say
+    nothing about it.
+
+    Report only. Do not edit any file.
+
+Check each finding yourself against the sources before acting on it. Fix the ones that hold. Do not settle a finding by guessing: one that turns on something only the user knows, such as whether a line was said in character, goes to the user as a question.
+
+When the draft is done, report where the party stands in each storyline, the judgement calls you made, anything you could not pin down, and what the reviewer found: what you fixed, what you rejected and why, and the questions left for the user.
 
 ## 2. Review
 
