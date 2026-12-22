@@ -1,7 +1,7 @@
 [
   {
     "id": "vex",
-    "epithet": "of the Gold Dragonborn, born to breath and blade",
+    "epithet": "of the Gold Dragonborn, who brings down most of his foes at sword's length",
     "reliquary_header": "Given to edge and ember",
     "constellation_epithet": "ever in the press, the steadiest hand",
     "distinction_title": "The Brightest Salvo",
@@ -20,9 +20,9 @@
   },
   {
     "id": "urida",
-    "epithet": "of the Rock Gnomes, who answers a crowd with a clap of thunder",
+    "epithet": "of the Rock Gnomes, whose spells bring foes down by the crowd",
     "reliquary_header": "Gathered to the bell's toll",
-    "constellation_epithet": "most foes felled from the fewest throws",
+    "constellation_epithet": "the longest tally, from a sparing hand",
     "distinction_title": "The Fullest Night",
     "distinction_subtitle": "who felled twelve foes in one session, three times any other hand's best",
     "distinction_detail": "<b>12</b> kills in a single session &middot; no other hand has claimed more than <b>4</b> in a night",

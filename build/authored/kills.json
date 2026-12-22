@@ -1054,5 +1054,37 @@
     "method": "Longbow",
     "verse": "Clay gladiators, two, who guarded the pit and fell apart",
     "annotation": "Longbow &middot; the guardians of Shagambi's shrine, unmade at range"
+  },
+  {
+    "character": "grieg",
+    "date": "2026-12-20",
+    "creature": "Su-monster",
+    "method": "Trident",
+    "verse": "A child of Wongo fell behind the shut portcullis",
+    "annotation": "Trident &middot; the fight was chosen, and the prongs held to it"
+  },
+  {
+    "character": "urida",
+    "date": "2026-12-20",
+    "creature": "Su-monster",
+    "method": "Astral Flood",
+    "verse": "A su-monster swept under in Wongo's barred shrine",
+    "annotation": "Astral Flood &middot; a tide from no river in Chult"
+  },
+  {
+    "character": "urida",
+    "date": "2026-12-20",
+    "creature": "Su-monster",
+    "method": "Toll the Dead",
+    "verse": "A shrieking child of Wongo, hushed by one grave note",
+    "annotation": "Toll the Dead &middot; the bell rang for it alone"
+  },
+  {
+    "character": "lilac",
+    "date": "2026-12-20",
+    "creature": "Su-monster",
+    "method": "Longbow",
+    "verse": "A su-monster stilled where the gates had closed it in",
+    "annotation": "Longbow &middot; the string sang, the guardian dropped"
   }
 ]
