@@ -26,7 +26,7 @@
   },
   {
     "name": "Artus Cimber",
-    "epithet": "who hid his name in a glove and a ring, and turned alone to the pirates so the company might live",
+    "epithet": "who hid the Ring of Winter beneath a glove, came back to the company at Orolunga, and follows it to Omu still seeking the way to his wife in lost Mezro",
     "circle": "companions"
   },
   {
@@ -428,5 +428,10 @@
     "name": "Orvex",
     "epithet": "scribe and translator of Luskan, dug from the rubble of a walled compound in Omu after his employers left him buried, who now walks with the company and reads the shrines aloud",
     "circle": "companions"
+  },
+  {
+    "name": "Imbok",
+    "epithet": "180th son of the grung chieftain Yorb, saved by the company from the vegepygmies' sacrifice, who promised to bury them in gold for taking him home and then swam away",
+    "circle": null
   }
 ]

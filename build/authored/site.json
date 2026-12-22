@@ -3,7 +3,7 @@
   "page_subtitle": "A ledger of those who walk &middot; and those they have laid down",
   "intro_epithet": "Five travellers and a storyteller, bound to a doomed road",
   "footnote": "The names above are the names given &middot; the ones who fell were given no names",
-  "refreshed_through_session": 38,
+  "refreshed_through_session": 39,
   "road_ahead": {
     "known": [
       {
@@ -142,7 +142,8 @@
     "Princess Mwaxanaré",
     "Na",
     "Zalkoré",
-    "Orvex"
+    "Orvex",
+    "Imbok"
   ],
   "not_npcs": [
     {
