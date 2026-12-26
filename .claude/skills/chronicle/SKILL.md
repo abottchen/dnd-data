@@ -1,110 +1,65 @@
 ---
 name: chronicle
-description: Write the Chronicle entry for a session as a Volo-narrated story chapter, put it up as an artifact for review, apply the review comments, and write it into build/authored/sessions.json. Use when the user says "write the chronicle", "chronicle session N", "/chronicle", or asks for the story of the last session. Takes an optional session number; defaults to the latest session in the log.
+description: Produce a session's Chronicle entry unattended, from outline to finished chapter. Volo writes, Herbie edits, a fact-checker checks, Grimly reviews, and the result goes into build/authored/sessions.json with a review page for the user. Use when the user says "write the chronicle", "chronicle session N", "/chronicle", or asks for the story of the last session. Takes an optional session number (defaults to the latest in the log) and any notes about the session.
 ---
 
 # chronicle
 
-Write one session's Chronicle entry, get it reviewed, and put it in place. Three phases: draft, review, write into place. Stop after each of the first two and wait for the user.
+Write one session's Chronicle entry from start to finish without the user. They start it and read the result later, often the next morning.
 
-The target session is the argument if one was given, otherwise the last entry in `data/session-log.json`. Call it N below.
+- **Volo** (`.claude/agents/volo.md`) plans, writes and revises. He holds all the guidance on how a chapter is written.
+- **Herbie** (`.claude/agents/herbie.md`) edits: outline, structure, continuity, grammar.
+- **The fact-checker** (prompt below) checks the draft against the sources.
+- **Grimly** (`.claude/agents/grimly.md`) decides whether it is a good work of fiction.
 
-## 1. Draft
+You run the job. You carry work between them, count the rounds and keep the record. You don't write or rewrite the prose, and you don't argue anyone's side.
 
-Read, in this order:
+## Running unattended
 
-- The session N entry in `data/session-log.json`. This says what the party did. When it and the transcript disagree, ask the user why.
-- The previous session's entry in `build/authored/sessions.json`. This is the voice and the place the story left off.
-- `data/party.json` for the current party.
-- The table transcript for the session's real date: `data/transcripts/session-YYYY-MM-DD.txt`, or `../dnd-toa/scribe/transcripts/` if it has not been copied over yet. Read all of it. It supplies specific detail and quotable lines.
-- The source material in `../dnd-toa` for the places, NPCs and events the session touched: `data/5etools/adventure-toa.json` (Tomb of Annihilation), `docs/Lost City of Mezro.md`, `docs/A City on the Edge.md`. Search it for the session's names; don't read it whole. Work out where the party stands in each storyline.
-- `example.md` in this skill's folder: one scene told twice, first as a record of the table and then as a chapter of the novel. It shows the method. Don't reuse its lines.
+- Never stop to ask the user anything, and never use AskUserQuestion. When something can't be settled, the agents take the safest reading, and it goes in the record as an open question. The only reasons to stop early are that the session or its transcript does not exist, or that step 7 says not to place the entry.
+- Every loop has a limit. When it is reached, move on and record what is still in dispute. Do not add rounds.
+- Dispatch agents by their `subagent_type`, never as a fork, which would inherit this conversation. Use SendMessage to the same agent for later rounds, so that it keeps what it has read, except where a step asks for a new one. If an agent is gone, dispatch a new one, pointing it at the working folder.
+- Give reviewers what the step says and nothing else: no summary of the session, no account of how the draft was written, no opinion of it.
+- Pass notes and replies on complete and unedited, with one exception: never send Volo anything under a "For the GM only" heading. Save it in the record for the report. If it says the draft gives something away, tell Volo which words to cut and not why.
+- If an agent fails or returns nothing usable, try once more with a new one. If a reviewer fails twice, record that its check did not happen and carry on. If Volo fails twice, stop and report.
 
-### What the chapter is
+### The record
 
-The Chronicle is a high fantasy novel about this campaign, one chapter per session. The player characters are its epic heroes. The forces against them are its villains, and the reader should feel them as a threat.
+Keep `build/.chronicle/session-N/run.md`, updated after every step: the step and round, each verdict, notes refused and why, open questions with the reading that was taken, and disputes. If it already exists and the run is unfinished, pick up from the last step it records.
 
-The sources are testimony. The transcript is the witness recordings: it gives exactly what happened and who did it, in whatever order the table happened to play it. The log, the module and the earlier chapters fill in the places, the people and their motives. Your job is the novelist's: take that testimony and write the chapter of the novel it describes. A novelist does not write "one of them did this, then another did that, then a third did something else", even when that is exactly what the testimony says. The novel builds scenes, chooses what matters, and puts the reader inside the world and the people in it.
+Before each revision of the draft, copy `story.md` to `drafts/story-v1.md`, `-v2.md` and so on in the same folder, and note in the record which review each one went into.
 
-### Fixed and free
+## 1. Set up
 
-Fixed. The chapter may not change or contradict these:
+The session is the argument if one was given, otherwise the last entry in `data/session-log.json`. Call it N. Anything else the user wrote is their notes on the session: pass it to Volo and to Herbie, in the user's words, as instructions that outrank both of them.
 
-- what happened, and how it came out
-- who did each thing that mattered, and who said each line that matters
-- the substance of what was said
-- what the party learned, and when
-- the names of people, places and things
-- the order of events where one leads to the next
+The transcript is the one for the session's real date: `data/transcripts/session-YYYY-MM-DD.txt`, or `../dnd-toa/scribe/transcripts/` if it has not been copied over yet.
 
-Free. Invent these wherever the story needs them, without a source:
+If session N already has an entry in `sessions.json` and the user did not ask for it to be redone, stop and say so. Delete the working folders of other sessions whose entries are already merged to `main`.
 
-- sensory detail: light, heat, smell, sound, the look and feel of a thing
-- what a character thinks, feels, notices, remembers or fears
-- gesture, reaction, silence, and small connecting action: who climbs where, who looks at whom
-- how a line is delivered, and the order in which talk and discovery unfold inside one scene
-- compression: several exchanges told as one, an uneventful hour told in a sentence
+## 2. Outline: Volo and Herbie, at most 2 rounds
 
-The test for an invention: if a player at the table read it, would they say "that's not what happened"? Then it touches a fixed fact and is wrong. Would they say "yes, that's how it was"? Then it is the texture the novel needs.
+Send Volo the session number, the transcript path, any user notes and the job: plan. He saves `plan.md`.
 
-### Plan
+Send Herbie the job: outline, with the paths to the plan, the transcript, the session log and the previous chapter. He answers **APPROVED** or **NOT YET**, with notes. On NOT YET, send the notes to Volo to revise the plan, and send it back to Herbie: that is one round. After two rounds, go on with the plan as it stands.
 
-Before any prose, save `build/.chronicle/session-N/plan.md`:
+## 3. Draft: Volo, Herbie and the fact-checker, at most 3 rounds
 
-- **Spine.** One or two sentences on what this chapter is about: the question it turns on or the change it brings, not a list of events.
-- **Set pieces.** The two to four scenes that carry the chapter. For each one:
-  - what it is about underneath the events: the idea that organises it
-  - whose eyes the reader is mostly behind
-  - what each hero in it wants or fears
-  - where it turns
-  - the transcript beats it draws on, with timestamps
-- **The opposition.** How the forces against the party are felt in this chapter, even when they are off stage, using only what the party has seen or learned.
-- **Compressions.** What gets a paragraph or a sentence instead of a scene, and what goes to the silent roll.
+Send Volo the job: draft. He saves `story.md`.
 
-### Write
+Send the draft to Herbie and to a new fact-checker at once, with the prompts below. Then send both sets of notes to Volo and the job: revise. He fixes what holds, and refuses only where he has evidence. That is one round.
 
-Write each set piece as a scene:
+Send the revised draft back to both, with Volo's answers to their own notes. They check that the fixes hold and broke nothing, and answer the refusals: withdraw the note or let it stand. A note Volo has refused twice and the reviewer still stands by is a dispute: record it and stop arguing it.
 
-- Open on whatever struck the people who walked in. Keep a detail or two and let the rest arrive where the story uses it. Never set down the module's read-aloud description, or the GM reading it, as a list of a room's contents.
-- A scene does not give everyone at the table a beat. Weight follows what matters: show in full the moments that change something, from inside whoever has the most at stake, and give the rest as the shape of what happened. In a fight, the shape is who was pressing and who was giving ground, not who struck and who missed.
-- Let the reader into the heroes: what they notice, what they make of it, what it costs them. A discovery lands harder when we are inside the one who makes it.
-- Everything outside the set pieces is told briefly, to carry the reader from one scene to the next.
-
-The voice and the rules:
-
-- Narrated by Volo, with his voice, flourishes and asides, as in the previous entry. He tells the story as it was told to him by people who were there, so he knows what each of them saw, thought and felt, and can write from inside any of them. The scenes are told close to the characters, as if he stood among them. He steps forward in his own voice now and then, for an aside or a hint at what he knows now. Signed `V.G.` on its own last line.
-- It picks up where the previous entry left off, as the next section of one long story. Characters, items and concepts the reader has already met are not re-introduced.
-- No game-mechanic language. Translate dice, spells-as-rules, hit points, turns and saves into narrative.
-- Dialogue carries the substance of what the characters said, in the chronicle's diction: no contractions, table chatter removed. If a line already sounds like its character, keep it; if not, rewrite it the way that character would say it. Where the GM or a player stumbles, restarts a line or says the same thing twice, print the one line that was meant. When the party talks something over, render it as an exchange that moves the scene, and cut the lines that don't. A table joke stays only when it was in character and serves the scene. If you can't tell who said a line that matters, ask the user.
-- Aim for about 3000 words, and try to stay under 4000. The set pieces get the words. Smaller events that don't move the plot go in the silent roll instead of the prose.
-- Check significant references to earlier events, dates, or things the party already knows against the whole session log, not just the first mention you find. Work out elapsed time from the log's dates, not from what was said at the table.
-- Use the source material for colour, never to reveal what the party has not learned. Volo may hint that he knows more and promise it for a later chapter.
-- The story is told from the perspective of what the party knows, or thinks it knows, at the time the scene is playing. Volo can have asides where he claims to know more now, since he writes after the fact, but the party does not.
-- Nothing from DM-only material: `../dnd-toa/dm-notes-*.md`, the log's "DM notes" sections, or anything in the log marked as not reached this session.
-- No real player names anywhere (see Privacy in `CLAUDE.md`).
-- Plain paragraphs separated by blank lines, no headings. A major scene change gets a paragraph of `* * *`.
-
-Save it as `build/.chronicle/session-N/story.md`: a `# Title` line, the paragraphs, then `## Silent roll` with `- ` items or `(none)`.
-
-The silent roll:
-
-- It lists things that happened in the session but are not interesting from a storytelling perspective: real events, too small to spend words on. One short bullet each.
-- It is not a list of items picked up, and not a record of who killed what. The site already has the inventory and the kill log. If an item or a kill is significant enough to mention, it belongs in the story.
-- Nothing in it repeats what the story already says.
-
-If something is unclear, ask the user rather than guessing.
-
-### Reviewers
-
-Before the draft goes to the user, have it read by two reviewers that did not write it: one checks the facts, the other reads it as an editor. Dispatch both at once, each as a sub-agent (`subagent_type: "general-purpose"`, `model: "opus"`; never a fork, which would inherit this conversation). Each prompt is the body below with the bracketed fields filled in, and nothing else: no summary of the session, no account of how the draft was written, no opinion of it.
+The loop ends when Herbie says **APPROVED** and the fact-checker has no findings left except recorded disputes, or after three rounds.
 
 The fact-checker:
 
     You are fact-checking a draft chapter of a D&D campaign chronicle.
     You did not write it. Read these:
 
-    - the guidance the draft must meet: [repo]/.claude/skills/chronicle/SKILL.md
-      (the "1. Draft" section, down to "### Reviewers")
+    - the guidance the draft must meet: [repo]/.claude/agents/volo.md
+      (from "## Your interjections" to "## Your editor's notes")
     - the draft: [repo]/build/.chronicle/session-[N]/story.md
     - the session log: [repo]/data/session-log.json (session [N] is the
       one under review; the earlier entries are for checking past events)
@@ -118,7 +73,9 @@ The fact-checker:
     The chapter is a novel built from these sources. Under "Fixed and
     free" the guidance lists what it must get right and what it is free
     to invent. Invented texture (sensory detail, thoughts, gestures,
-    reactions, connecting action) is allowed and is not a finding.
+    reactions, connecting action) is allowed and is not a finding. So
+    are the narrator's side stories about himself, unless they
+    contradict an earlier entry or touch the party's story.
     Read the draft paragraph by paragraph and flag:
 
     - anything that changes or contradicts a fixed fact: an outcome,
@@ -140,62 +97,46 @@ The fact-checker:
     there is one. Say when you are unsure. If a paragraph is fine, say
     nothing about it.
 
-    Report only. Do not edit any file.
+    End with one line: CLEAN if there are no findings, or FINDINGS and
+    how many. Report only. Do not edit any file.
 
-The editor:
+The editor (what he looks for and how he reports are in his agent file):
 
-    You are the editor of a high fantasy novel written from a D&D
-    campaign, one chapter per session. You did not write this chapter.
-    Read these:
+    Give your notes on this draft chapter of the Chronicle, session [N]. The job: draft.
 
-    - the guidance the draft must meet: [repo]/.claude/skills/chronicle/SKILL.md
-      (the "1. Draft" section, down to "### Reviewers")
-    - the worked example: [repo]/.claude/skills/chronicle/example.md
-    - the writer's plan: [repo]/build/.chronicle/session-[N]/plan.md
     - the draft: [repo]/build/.chronicle/session-[N]/story.md
+    - the writer's plan: [repo]/build/.chronicle/session-[N]/plan.md
+    - the guidance the draft must meet: [repo]/.claude/agents/volo.md
+      (from "## Your interjections" to "## Your editor's notes")
+    - the worked example: [repo]/.claude/skills/chronicle/example.md
     - the table transcript the chapter was built from: [transcript path]
-    - the previous chapter, for the voice: the session [N-1] entry in
+    - the session log: [repo]/data/session-log.json
+    - the previous chapter: the session [N-1] entry in
       [repo]/build/authored/sessions.json
 
-    Facts are someone else's job. Read the draft as a novel, and flag:
+## 4. Critique: Volo and Grimly, at most 2 rounds
 
-    - passages that give each character a beat of about the same
-      weight, as the table took turns, instead of choosing what
-      matters; in a fight, that is a blow-by-blow account of who
-      struck, who missed and who fell
-    - a set piece told in summary, or a scene with no turn
-    - places where the reader cannot see, hear or feel where they are
-    - a discovery or a blow that lands with no one inside it: no
-      thought, no reaction, no cost
-    - table jokes or chatter that break the tone of the story
-    - opposition that is absent or toothless where the party has seen
-      or learned enough for it to be felt
-    - minor beats that take more room than they earn, and big ones
-      that are hurried
-    - Volo stepping in mid-scene where the scene should carry itself
+Send Grimly the path to `story.md`, the session number, and the words: "Give your review and your verdict, RECOMMEND or NOT YET." Say nothing of Herbie or of earlier rounds.
 
-    Return a list of findings. For each: the paragraph (count from the
-    first paragraph after the title), the text, what is wrong, and
-    what the scene could be instead, in a sentence or two. If a
-    paragraph is fine, say nothing about it.
+On NOT YET, send the full review to Volo to revise, then send the new draft back to Grimly with Volo's answers: that is one round. On RECOMMEND, move on. Volo may still take up the smaller points in the ledger, once, if he thinks they make the chapter better.
 
-    Report only. Do not edit any file.
+Facts and continuity outrank Grimly. If what he wants would break one, Volo refuses it, and that is final.
 
-Check each finding yourself before acting on it: a fact finding against the sources, an editor's finding against the guidance and the example. Fix the ones that hold, and update `plan.md` if a scene changes shape. Do not settle a finding by guessing: one that turns on something only the user knows, such as whether a line was said in character, goes to the user as a question.
+## 5. Final check
 
-When the draft is done, report the chapter's spine and set pieces, where the party stands in each storyline, the judgement calls you made, anything you could not pin down, and what each reviewer found: what you fixed, what you rejected and why, and the questions left for the user.
+If the draft changed in step 4, the changes have not been checked. Send it to a new fact-checker, and to the same Herbie with the last version he approved, asking only for what the changes broke. Volo fixes what holds, and the same two confirm the fixes, once.
 
-## 2. Review
+Then send the finished `story.md` to a new Grimly, with the step 4 prompt. He has not seen the earlier drafts or his own earlier notes, so his is the honest verdict. Record it. It does not start another round, whatever it says.
 
-Build `build/.chronicle/session-N/review.html` from `story.md` and publish it with the Artifact tool: a single reading column with each paragraph numbered in the margin so the user can cite one. Give the user the link.
+## 6. Review page
 
-The user reviews by commenting on the artifact. For each comment sent to you: read the thread, make the change in `story.md` and in the page, republish to the same link, and resolve the thread. `story.md` stays the source of truth.
+Build `build/.chronicle/session-N/review.html` from `story.md` and publish it as a private artifact: a single reading column with each paragraph numbered in the margin so the user can cite one. After the chapter, add the final verdict and the review, the open questions with the reading taken for each, and the disputes with both sides in a sentence each. Leave out anything under a "For the GM only" heading: that goes in the report to the user, not on the page. If publishing fails, keep the local file and go on.
 
-Wait for the user to say the draft is good before going on.
+## 7. Write into place
 
-## 3. Write into place
+Do not place the entry if a fact-checker's finding is still open or disputed, or if the final text was never fact-checked. Leave the draft in the working folder and say so in the report. A NOT YET from Grimly or a craft dispute with Herbie does not block it.
 
-Append the entry to `build/authored/sessions.json`, in the shape `CLAUDE.md` gives under "Chronicle session entries":
+Otherwise: append the entry to `build/authored/sessions.json` (or replace it, if the user asked for a redo), in the shape `CLAUDE.md` gives under "Chronicle session entries":
 
 ```json
 {"session": N, "date": "YYYY-MM-DD", "title": "…", "summary": "…", "silent_roll": []}
@@ -205,6 +146,18 @@ Append the entry to `build/authored/sessions.json`, in the shape `CLAUDE.md` giv
 - `summary` is the paragraphs of `story.md` joined with blank lines, title line excluded, `V.G.` included.
 - Keep the file's existing formatting: `indent=2`, `ensure_ascii=False`, trailing newline.
 
-Then check it with `validators.validate_sessions(load_data(Path("data"))["session_log"], entries)` and confirm it returns no errors. Don't render, commit or push; `/build-prose` and the user do that.
+Then check it with `validators.validate_sessions(load_data(Path("data"))["session_log"], entries)` and confirm it returns no errors for session N. Don't render, commit or push: nothing is published until the user does that.
 
-Once the entry is in `sessions.json`, nothing reads `build/.chronicle/session-N/` again. At the start of a run, delete the working folders of sessions whose entries are already merged to `main`.
+## 8. Report
+
+Lead with whether the entry is in place and the link to the review page. Then, briefly:
+
+- the spine and the set pieces
+- the final Grimly's verdict, in his own sentence
+- open questions, each with the reading that was taken, so the user can overrule it
+- disputes, any check that did not happen, and anything the reviewers marked for the GM only
+- how many rounds each loop took, and whether it ended by agreement or by running out
+
+## Afterwards
+
+The user may comment on the page or reply here. Send each change to Volo with the paragraph it is on and have him change `story.md`. Then make the same change in the page and in `sessions.json`, republish to the same link, and resolve the thread. `story.md` stays the source of truth until the entry is merged.

@@ -105,7 +105,7 @@ The GM tab's cast is grouped by circle. The authoring rules live in the three NP
 
 ## Chronicle session entries
 
-The Chronicle's per-session entries are not authored by any transformer or by `/build-prose`. The `/chronicle` skill drafts one, reviews it as an artifact, and writes it in. Whatever produces them must meet this interface, which the renderer and validators enforce:
+The Chronicle's per-session entries are not authored by any transformer or by `/build-prose`. The `/chronicle` skill drafts one, has it edited, fact-checked and reviewed by agents, and writes it in, unattended. Whatever produces them must meet this interface, which the renderer and validators enforce:
 
 - **Where:** `build/authored/sessions.json`, a JSON list with one object per session in `data/session-log.json`. Order doesn't matter (render looks entries up by `session`). It's public and committed, so the privacy rules below apply to every string in it.
 - **Shape:**
@@ -132,8 +132,16 @@ End-to-end verification: run the three-step build (or just `build/render.py` to 
 
 ## Skills available in this repo
 
-- **`chronicle`** (`.claude/skills/chronicle/`) — writes a session's Chronicle entry as a Volo-narrated chapter from the session log, transcript and `../dnd-toa` source material; working files go in `build/.chronicle/session-N/` (gitignored).
+- **`chronicle`** (`.claude/skills/chronicle/`) — writes a session's Chronicle entry as a Volo-narrated chapter from the session log, transcript and `../dnd-toa` source material; working files go in `build/.chronicle/session-N/` (gitignored). Runs unattended with the agents below, and leaves the entry uncommitted with a review page; the writing guidance lives in the `volo` agent.
 - **`bestiarylookup`** (`.claude/skills/bestiarylookup/`) — looks up a creature in 5etools data and returns its stats (type, CR, source, URL). Consulted by `render.py` when rendering the "Kinds Slain" trial card.
+
+## Agents available in this repo
+
+In `.claude/agents/`:
+
+- **`volo`**: the Chronicle's writer. Plans, drafts and revises a session's entry in `build/.chronicle/session-N/`, and holds the guidance on how a chapter is written.
+- **`herbie`**: the Chronicle's editor. Checks facts, timeline, continuity, structure and grammar, and hands notes back. Read-only.
+- **`grimly`**: a book critic. Gives the RECOMMEND / NOT YET verdict on a chapter in `/chronicle`, or reviews any fantasy prose on request. Read-only.
 
 ## External dependencies
 
