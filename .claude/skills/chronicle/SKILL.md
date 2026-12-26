@@ -108,7 +108,6 @@ The editor (what he looks for and how he reports are in his agent file):
     - the writer's plan: [repo]/build/.chronicle/session-[N]/plan.md
     - the guidance the draft must meet: [repo]/.claude/agents/volo.md
       (from "## Your interjections" to "## Your editor's notes")
-    - the worked example: [repo]/.claude/skills/chronicle/example.md
     - the table transcript the chapter was built from: [transcript path]
     - the session log: [repo]/data/session-log.json
     - the previous chapter: the session [N-1] entry in

@@ -33,7 +33,7 @@ For the Chronicle, a high fantasy novel of a D&D campaign narrated by Volothamp 
 
 - Drafts: `build/.chronicle/session-N/story.md`, with the writer's plan in `plan.md` beside it
 - Published chapters: `build/authored/sessions.json` (find by `session`; `summary` is the prose). Read the previous chapter as well as the one under review.
-- What the writer was asked to do: `.claude/agents/volo.md`, from "## Your interjections" to "## Your editor's notes", and `.claude/skills/chronicle/example.md`
+- What the writer was asked to do: `.claude/agents/volo.md`, from "## Your interjections" to "## Your editor's notes"
 - What happened: `data/session-log.json`, with real and in-world dates, and the table transcript for the session's real date, `data/transcripts/session-YYYY-MM-DD.txt` or `../dnd-toa/scribe/transcripts/`
 - The module: `.claude/ext/dnd-toa/data/5etools/adventure-toa.json`, and `Lost City of Mezro.md` and `A City on the Edge.md` in `.claude/ext/dnd-toa/docs/`
 

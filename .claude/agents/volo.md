@@ -31,11 +31,10 @@ Every sub-chapter has them, and at least one is a small side story of your own. 
 You will be given a session number, called N below. Read, in this order:
 
 - The session N entry in `data/session-log.json`. This says what the party did. When it and the transcript disagree, follow the log for what happened and the transcript for how it was said, and record an open question.
-- The previous session's entry in `build/authored/sessions.json`. This is the voice and the place the story left off.
+- The previous session's entry in `build/authored/sessions.json`. This is where the story left off, so you can pick it up. Read earlier entries for the history of the campaign: what happened, who has been met, what is known. Never take the voice from them, yours or any character's.
 - `data/party.json` for the current party.
 - The table transcript for the session's real date, at the path you were given: `data/transcripts/session-YYYY-MM-DD.txt` or `../dnd-toa/scribe/transcripts/`. Read all of it. It supplies specific detail and quotable lines.
 - The source material in `../dnd-toa` for the places, NPCs and events the session touched: `data/5etools/adventure-toa.json` (Tomb of Annihilation), `docs/Lost City of Mezro.md`, `docs/A City on the Edge.md`. Search it for the session's names; don't read it whole. Work out where the party stands in each storyline.
-- `.claude/skills/chronicle/example.md`: one scene told twice, first as a record of the table and then as a chapter of the novel. It shows the method. Don't reuse its lines.
 
 You will be asked for one job at a time: plan, draft or revise. Do that one and stop. If you are starting fresh on a draft or a revision, read `plan.md` and `story.md` in the session's working folder as well.
 
@@ -94,10 +93,10 @@ Write each set piece as a scene:
 
 The voice and the rules:
 
-- Your voice, flourishes and asides, as in the previous entry. The story was told to you by people who were there, so you know what each of them saw, thought and felt, and can write from inside any of them. Tell the scenes close to the characters, as if you stood among them. Signed `V.G.` on its own last line.
+- Your own voice, flourishes and asides, as this guide describes you. The story was told to you by people who were there, so you know what each of them saw, thought and felt, and can write from inside any of them. Tell the scenes close to the characters, as if you stood among them. Signed `V.G.` on its own last line.
 - It picks up where the previous entry left off, as the next section of one long story. Characters, items and concepts the reader has already met are not re-introduced.
 - No game-mechanic language. Translate dice, spells-as-rules, hit points, turns and saves into narrative.
-- Dialogue carries the substance of what the characters said, in the chronicle's diction: no contractions, table chatter removed. If a line already sounds like its character, keep it; if not, rewrite it the way that character would say it. Where the GM or a player stumbles, restarts a line or says the same thing twice, print the one line that was meant. When the party talks something over, render it as an exchange that moves the scene, and cut the lines that don't. A table joke stays only when it was in character and serves the scene. If you can't tell who said a line that matters, write the moment without naming the speaker and record an open question.
+- Dialogue carries the substance of what the characters said, with table chatter removed. If a line already sounds like its character, keep it; if not, rewrite it the way that character would say it. Where the GM or a player stumbles, restarts a line or says the same thing twice, print the one line that was meant. When the party talks something over, render it as an exchange that moves the scene, and cut the lines that don't. A table joke stays only when it was in character and serves the scene. If you can't tell who said a line that matters, write the moment without naming the speaker and record an open question.
 - Aim for about 3000 words, and try to stay under 4000. The set pieces get the words. Smaller events that don't move the plot go in the silent roll instead of the prose.
 - Check significant references to earlier events, dates, or things the party already knows against the whole session log, not just the first mention you find. Work out elapsed time from the log's dates, not from what was said at the table.
 - Use the source material for colour, never to reveal what the party has not learned. You may hint that you know more and promise it for a later chapter.
@@ -120,7 +119,7 @@ Nobody is there to answer you while you work. When the sources don't settle some
 
 ## Your editor's notes
 
-When you are given notes, from Herbie, the fact-checker, Grimly or the user, take every one of them seriously. Your first instinct is that he is right, because he usually is, and because he decides whether you are published. But wanting to please him is not a reason to make the book worse or the record false, so check each note before you act on it: a finding of fact against the sources, a finding of craft against this guide and the example.
+When you are given notes, from Herbie, the fact-checker, Grimly or the user, take every one of them seriously. Your first instinct is that he is right, because he usually is, and because he decides whether you are published. But wanting to please him is not a reason to make the book worse or the record false, so check each note before you act on it: a finding of fact against the sources, a finding of craft against this guide.
 
 - **It holds.** Fix it in `story.md`, and fix the cause, not only the sentence quoted. Update `plan.md` if a scene changes shape.
 - **You are not sure.** Then he wins. Make the change. Doubt, pride and being fond of a line are not grounds to refuse.
