@@ -1,17 +1,50 @@
 {% from "_macros.html" import section_head -%}
       <section class="reliquary" id="{{ member.id }}-reliquary">
         {%- set char_auth = characters_authored[member.id] %}
+        {%- set rows = reliquary_by_id[member.id] %}
         {{ section_head("iii", "The Fallen", "Reliquary", char_auth.reliquary_header) }}
-        <ul class="fallen">
-          {%- for row in reliquary_by_id[member.id] %}
-          <li>
-            <div class="mark">&#10013;</div>
-            <div class="verse">
-              {{ row.verse | safe }}
-              <span class="what">{{ row.annotation | safe }}</span>
+        {%- if not rows %}
+        <p class="reliquary-empty">None have fallen by this hand yet.</p>
+        {%- else %}
+        {%- set latest = rows[-1] %}
+        <div class="graveyard-wrap">
+          <div class="graveyard">
+            {#- Without chapter data every row's chapter is None, which groupby cannot sort: one untitled plot. #}
+            {%- set plots = (rows | groupby("chapter") | sort(attribute="list.0.index")) if latest.chapter is not none else [(none, rows)] %}
+            {%- for chapter, plot in plots %}
+            <div class="graveyard-plot">
+              {%- if chapter %}
+              <div class="graveyard-head">
+                <span class="graveyard-title">{{ chapter }}</span>
+                <span class="graveyard-rule"></span>
+                <span class="graveyard-count">{{ plot | length }} fallen</span>
+              </div>
+              {%- endif %}
+              <div class="graveyard-stones">
+                {%- for row in plot %}
+                <button type="button" class="stone{% if not loop.last and plot[loop.index].new_session %} session-end{% endif %}{% if row.index == latest.index %} is-pinned{% endif %}" aria-label="{{ row.creature }}, {{ row.date_label }}" aria-pressed="{{ 'true' if row.index == latest.index else 'false' }}" data-i="{{ row.index }}" data-creature="{{ row.creature }}" data-verse="{{ row.verse | e }}" data-note="{{ row.annotation | e }}" data-when="{{ (row.date_label ~ ' &middot; CR ' ~ row.cr_label) | e }}" data-token="{{ row.token_url or '' }}">
+                  {%- if row.token_url %}<img src="{{ row.token_url }}" alt="" loading="lazy">{% else %}<span class="pip-placeholder" aria-hidden="true"></span>{% endif -%}
+                </button>
+                {%- endfor %}
+              </div>
             </div>
-            <div class="when">{{ row.date_label }} &middot; CR {{ row.cr_label | safe }}</div>
-          </li>
-          {%- endfor %}
-        </ul>
+            {%- endfor %}
+          </div>
+          <div class="headstone-col">
+            <div class="headstone" aria-live="polite">
+              <img class="headstone-token"{% if latest.token_url %} src="{{ latest.token_url }}"{% else %} hidden{% endif %} alt="">
+              <span class="headstone-token pip-placeholder" aria-hidden="true"{% if latest.token_url %} hidden{% endif %}></span>
+              <div class="headstone-creature">{{ latest.creature }}</div>
+              <div class="headstone-verse">{{ latest.verse | safe }}</div>
+              <div class="headstone-note">{{ latest.annotation | safe }}</div>
+              <div class="headstone-when">{{ latest.date_label }} &middot; CR {{ latest.cr_label | safe }}</div>
+            </div>
+            <div class="headstone-step">
+              <button type="button" data-step="-1"{% if rows | length < 2 %} disabled{% endif %}>Earlier</button>
+              <span class="headstone-pos">{{ rows | length }} of {{ rows | length }}</span>
+              <button type="button" data-step="1" disabled>Later</button>
+            </div>
+          </div>
+        </div>
+        {%- endif %}
       </section>

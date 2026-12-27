@@ -241,16 +241,20 @@
     })();
 
     (function () {
-      // Sessions Chart ("Across the Ages") tooltips: read kills from each bar's data-kills attribute.
-      document.querySelectorAll('.session-bar').forEach(bar => {
-        const date = bar.getAttribute('data-date') || '';
+      // Running tally ("Across the Ages") tooltips: each column button spans the
+      // full plot height, so the pointer needn't find the bar itself.
+      document.querySelectorAll('.tally-col').forEach(col => {
+        const date = col.getAttribute('data-date') || '';
+        const after = col.getAttribute('data-after') || '0';
         let kills = [];
         try {
-          kills = JSON.parse(bar.getAttribute('data-kills') || '[]');
+          kills = JSON.parse(col.getAttribute('data-kills') || '[]');
         } catch (e) {
           kills = [];
         }
-        const barEl = bar.querySelector('.bar');
+        const anchor = () => ['.tally-cap', '.tally-base']
+          .map(sel => col.querySelector(sel))
+          .find(el => el && el.offsetHeight > 0) || col;
 
         const show = () => {
           const count = kills.length;
@@ -267,11 +271,64 @@
             });
             html += '</ul>';
           }
-          Tip.show(barEl || bar, html);
+          html += '<div class="tip-ctx tip-total">Tally after this session: ' + Tip.esc(after) + '</div>';
+          Tip.show(anchor(), html);
         };
         const hide = () => Tip.hide();
-        bar.addEventListener('mouseenter', show);
-        bar.addEventListener('mouseleave', hide);
+        col.addEventListener('mouseenter', show);
+        col.addEventListener('mouseleave', hide);
+        col.addEventListener('focus', show);
+        col.addEventListener('blur', hide);
+      });
+    })();
+
+    (function () {
+      // Reliquary graveyard: hovering a token reads it out on the headstone,
+      // clicking pins it, and the stepper walks the pin through in order.
+      document.querySelectorAll('section.reliquary').forEach(section => {
+        const stones = Array.from(section.querySelectorAll('.stone'));
+        const stone = section.querySelector('.headstone');
+        if (!stones.length || !stone) return;
+        const q = sel => section.querySelector(sel);
+        const img = q('img.headstone-token');
+        const pip = q('span.headstone-token');
+        const earlier = q('.headstone-step [data-step="-1"]');
+        const later = q('.headstone-step [data-step="1"]');
+        let pinned = Math.max(0, stones.findIndex(s => s.classList.contains('is-pinned')));
+
+        const show = i => {
+          const d = stones[i].dataset;
+          const hasToken = !!d.token;
+          if (hasToken && img.getAttribute('src') !== d.token) img.setAttribute('src', d.token);
+          img.hidden = !hasToken;
+          pip.hidden = hasToken;
+          q('.headstone-creature').textContent = d.creature;
+          // Verse, note and the CR fraction are trusted authored HTML.
+          q('.headstone-verse').innerHTML = d.verse;
+          q('.headstone-note').innerHTML = d.note;
+          q('.headstone-when').innerHTML = d.when;
+          q('.headstone-pos').textContent = (i + 1) + ' of ' + stones.length;
+        };
+        const pin = i => {
+          stones[pinned].classList.remove('is-pinned');
+          stones[pinned].setAttribute('aria-pressed', 'false');
+          pinned = i;
+          stones[i].classList.add('is-pinned');
+          stones[i].setAttribute('aria-pressed', 'true');
+          earlier.disabled = i === 0;
+          later.disabled = i === stones.length - 1;
+          show(i);
+        };
+
+        stones.forEach((s, i) => {
+          s.addEventListener('mouseenter', () => show(i));
+          s.addEventListener('focus', () => show(i));
+          s.addEventListener('mouseleave', () => show(pinned));
+          s.addEventListener('blur', () => show(pinned));
+          s.addEventListener('click', () => pin(i));
+        });
+        earlier.addEventListener('click', () => pin(Math.max(0, pinned - 1)));
+        later.addEventListener('click', () => pin(Math.min(stones.length - 1, pinned + 1)));
       });
     })();
 

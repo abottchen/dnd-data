@@ -19,28 +19,39 @@ def test_xp_for_cr_handles_integers():
 def test_xp_for_cr_handles_dict_form():
     assert xp_for_cr({"cr": "1/4"}) == 50
 
-def test_sessions_chart_uses_party_max_for_scaling():
-    party = {"members": [
-        {"id": "a", "kills": [
-            {"date": "2026-04-01", "creature": "x", "method": "m"},
-            {"date": "2026-04-23", "creature": "x", "method": "m"},
-            {"date": "2026-04-23", "creature": "x", "method": "m"},
-            {"date": "2026-04-23", "creature": "x", "method": "m"},
-        ]},
-        {"id": "b", "kills": [
-            {"date": "2026-04-01", "creature": "x", "method": "m"},
-        ]},
+def _tally_party():
+    k = lambda d: {"date": d, "creature": "x", "method": "m"}
+    return {"members": [
+        {"id": "a", "kills": [k("2026-04-01"), k("2026-04-23"), k("2026-04-23"), k("2026-04-23")]},
+        {"id": "b", "kills": [k("2026-04-01")]},
+        {"id": "c", "kills": []},
     ]}
-    result = compute_sessions_chart(party)
-    assert [s["date"] for s in result["sessions"]] == ["2026-04-01", "2026-04-23"]
-    a_bars = result["per_char"]["a"]
-    a_april23 = next(b for b in a_bars if b["date"] == "2026-04-23")
-    assert a_april23["count"] == 3
-    assert a_april23["height_pct"] == 100
-    b_bars = result["per_char"]["b"]
-    b_april23 = next(b for b in b_bars if b["date"] == "2026-04-23")
-    assert b_april23["count"] == 0
-    assert b_april23["zero"] is True
+
+def test_sessions_chart_running_tally():
+    r = compute_sessions_chart(_tally_party())
+    a = r["per_char"]["a"]
+    assert [(b["before"], b["count"], b["after"]) for b in a] == [(0, 1, 1), (1, 3, 4)]
+    assert [b["is_last"] for b in a] == [False, True]
+    b2 = r["per_char"]["b"][1]
+    assert (b2["before"], b2["count"], b2["after"], b2["zero"]) == (1, 0, 1, True)
+
+def test_sessions_chart_shares_one_scale_across_party():
+    r = compute_sessions_chart(_tally_party())
+    assert r["top"] == 20                      # largest total 4, step 20
+    assert r["ticks"] == [{"value": 20, "pct": 100.0}]
+    assert r["per_char"]["a"][1]["base_pct"] == 5.0
+    assert r["per_char"]["a"][1]["cap_pct"] == 15.0
+
+def test_sessions_chart_zero_kill_member_and_empty_party():
+    r = compute_sessions_chart(_tally_party())
+    assert all(b["after"] == 0 and b["zero"] for b in r["per_char"]["c"])
+    empty = compute_sessions_chart({"members": []})
+    assert empty["per_char"] == {} and empty["top"] == 20
+
+def test_sessions_chart_tick_step_grows_with_totals():
+    k = {"date": "2026-04-01", "creature": "x", "method": "m"}
+    r = compute_sessions_chart({"members": [{"id": "a", "kills": [k] * 100}]})
+    assert r["top"] == 120 and [t["value"] for t in r["ticks"]] == [40, 80, 120]
 
 def test_sessions_chart_labels_anchor_months_not_sessions():
     party = {"members": [
@@ -845,6 +856,39 @@ def test_compute_reliquary_joins_authored_verse_casefolded():
     rows = render.compute_reliquary(party, authored_kills)
     assert rows["vex"][0]["verse"] == "A verse."
     assert rows["vex"][0]["date_label"] == "19 APR 2026"
+
+
+def _reliq_fixture():
+    party = {"members": [{"id": "vex", "name": "Vex", "kills": [
+        {"date": "2026-04-19", "creature": "Goblin", "method": "Shortbow"},
+        {"date": "2026-04-19", "creature": "Goblin", "method": "Dagger"},
+        {"date": "2026-05-03", "creature": "Nonesuch Beast", "method": "Dagger"},
+        {"date": "2026-05-20", "creature": "Goblin", "method": "Dagger"},
+    ]}, {"id": "nil", "name": "Nil", "kills": []}]}
+    log = {"entries": [{"session": 1, "date": "2026-04-19"}, {"session": 2, "date": "2026-05-03"},
+                       {"session": 3, "date": "2026-05-17"}]}
+    chapters = [{"starts_at_session": 1, "title": "One"}, {"starts_at_session": 3, "title": "Two"}]
+    return party, log, chapters
+
+def test_reliquary_rows_carry_chapter_and_session_breaks():
+    party, log, chapters = _reliq_fixture()
+    rows = render.compute_reliquary(party, [], log, chapters)["vex"]
+    assert [r["chapter"] for r in rows] == ["One", "One", "One", "Two"]
+    assert [r["new_chapter"] for r in rows] == [True, False, False, True]
+    assert [r["new_session"] for r in rows] == [False, False, True, False]
+    assert [r["index"] for r in rows] == [0, 1, 2, 3]
+
+def test_reliquary_kill_off_the_log_takes_nearest_earlier_chapter():
+    party, log, chapters = _reliq_fixture()
+    rows = render.compute_reliquary(party, [], log, chapters)["vex"]
+    assert rows[3]["date"] == "2026-05-20" and rows[3]["chapter"] == "Two"
+
+def test_reliquary_token_missing_is_none_and_no_chapter_data_is_one_group():
+    party, log, chapters = _reliq_fixture()
+    assert render.compute_reliquary(party, [], log, chapters)["vex"][2]["token_url"] is None
+    rows = render.compute_reliquary(party, [])["vex"]
+    assert all(r["chapter"] is None for r in rows) and rows[0]["new_chapter"] is True
+    assert render.compute_reliquary(party, [], log, chapters)["nil"] == []
 
 
 # -- Means of Ending: annotated method variants ------------------------------
