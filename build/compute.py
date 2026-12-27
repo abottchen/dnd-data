@@ -255,26 +255,32 @@ def compute_sessions_chart(party: dict) -> dict:
             })
         per_char_per_date[cid] = bucket
 
-    # Party max per (char,session) count
-    party_max = max(
-        (len(per_char_per_date[m["id"]][d]) for m in members for d in all_dates),
-        default=0,
-    )
-    scale = max(party_max, 3)
+    # One scale for the whole party: the axis tops out above the largest
+    # running total, so a quieter character's staircase reads as shorter.
+    party_total = max((len(m.get("kills", [])) for m in members), default=0)
+    step = 20 if party_total <= 80 else 40 if party_total <= 160 else 50
+    top = max(step, math.ceil((party_total + 1) / step) * step)
+    ticks = [{"value": v, "pct": v / top * 100} for v in range(step, top + 1, step)]
 
     per_char_bars: dict[str, list[dict]] = {}
     for m in members:
         cid = m["id"]
         bars = []
-        for d in all_dates:
+        running = 0
+        for i, d in enumerate(all_dates):
             kl = per_char_per_date[cid][d]
             n = len(kl)
+            before, running = running, running + n
             bars.append({
                 "date": d,
                 "date_label": _short_date(d),
                 "count": n,
-                "height_pct": round(n / scale * 100),
                 "zero": n == 0,
+                "before": before,
+                "after": running,
+                "base_pct": before / top * 100,
+                "cap_pct": n / top * 100,
+                "is_last": i == len(all_dates) - 1,
                 "kills": kl,
             })
         per_char_bars[cid] = bars
@@ -283,8 +289,8 @@ def compute_sessions_chart(party: dict) -> dict:
         "sessions": [{"date": d, "label": _short_date(d)} for d in all_dates],
         "months": months,
         "per_char": per_char_bars,
-        "party_max": party_max,
-        "scale": scale,
+        "top": top,
+        "ticks": ticks,
     }
 
 def compute_fortune(events: list) -> dict:
@@ -1368,7 +1374,8 @@ def compute_all(data: dict, authored: dict) -> dict:
         "party": party,
         "party_top_xp": party_top_xp,
         "characters_authored": char_auth_by_id,
-        "reliquary_by_id": compute_reliquary(party, authored["kills"]),
+        "reliquary_by_id": compute_reliquary(party, authored["kills"], session_log,
+                                              authored.get("chapters", [])),
         "trials": trials,
         "fortune": fortune_by_char,
         "sessions_chart": sessions_chart,
@@ -1544,25 +1551,62 @@ def compute_cr_label(creature: str) -> str:
     cr = str(cr)
     return {"1/8": "&frac18;", "1/4": "&frac14;", "1/2": "&frac12;"}.get(cr, cr)
 
-def compute_reliquary(party: dict, authored_kills: list) -> dict[str, list[dict]]:
+def compute_reliquary(party: dict, authored_kills: list,
+                      session_log: Optional[dict] = None,
+                      chapters_authored: Optional[list] = None) -> dict[str, list[dict]]:
     """Per-member, date-sorted kill rows with their authored verse joined in.
     Joining here (via kill_key's casefold) keeps templates free of key
     reconstruction — the template-side `| lower` rebuild diverged from
-    casefold on non-ASCII names."""
+    casefold on non-ASCII names.
+
+    Each row also carries what the graveyard needs: the creature's token,
+    the chapter it falls in (None without chapter data), and whether it
+    opens a new chapter or a new session within one."""
     by_key = {
         kill_key(k["character"], k["date"], k["creature"], k["method"]): k
         for k in authored_kills
     }
+    sessions = sorted(
+        ((e["date"], e["session"]) for e in (session_log or {}).get("entries", [])
+         if e.get("date") and e.get("session") is not None))
+    chapters = sorted(
+        (c for c in (chapters_authored or []) if "starts_at_session" in c),
+        key=lambda c: c["starts_at_session"])
+
+    def chapter_of(date: str) -> Optional[str]:
+        if not sessions or not chapters:
+            return None
+        session = sessions[0][1]
+        for d, s in sessions:
+            if d > date:
+                break
+            session = s
+        title = chapters[0].get("title")
+        for c in chapters:
+            if c["starts_at_session"] > session:
+                break
+            title = c.get("title")
+        return title
+
     out: dict[str, list[dict]] = {}
     for m in party.get("members", []):
         rows = []
         for k in sorted(m.get("kills", []), key=lambda k: k["date"]):
             auth = by_key.get(kill_key(m["id"], k["date"], k["creature"], k["method"]), {})
+            info = bestiary_lookup(k["creature"]) or {}
+            chapter = chapter_of(k["date"])
+            prev = rows[-1] if rows else None
+            new_chapter = prev is None or prev["chapter"] != chapter
             rows.append({
+                "index": len(rows),
                 "date": k["date"],
                 "date_label": _short_date(k["date"]),
                 "creature": k["creature"],
                 "cr_label": compute_cr_label(k["creature"]),
+                "token_url": CUSTOM_CREATURE_TOKENS.get(k["creature"]) or info.get("token_url"),
+                "chapter": chapter,
+                "new_chapter": new_chapter,
+                "new_session": not new_chapter and prev["date"] != k["date"],
                 "verse": auth.get("verse", ""),
                 "annotation": auth.get("annotation", ""),
             })

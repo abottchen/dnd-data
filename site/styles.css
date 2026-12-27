@@ -9,6 +9,7 @@
   --brass:      #B8894A;
   --brass-hi:   #d6a460;
   --brass-dim:  #7a5a2d;
+  --brass-low:  #6b5130;
   --paper:      #e8dcc3;
   --paper-dim:  #9a8f7a;
   --rule:       rgba(184, 137, 74, 0.22);
@@ -840,33 +841,131 @@ main > article > section.proficiencies,
   margin: 32px auto 0;
 }
 
-.sessions-chart {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 8px 0 28px;
-  border-bottom: 1px solid var(--rule);
+/* A running tally: one column per session, as tall as the character's total
+   so far, with a bright cap for what that session added. The panel is a fixed
+   size; more sessions only narrow the columns. */
+.tally {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 12px;
+  padding-top: 44px;
 }
 
-/* Months size themselves by session count (inline flex-grow), so every bar
-   stays the same width across groups and the bracket under each label spans
-   exactly that month's bars. */
-.session-month {
+.tally-axis {
+  position: relative;
+  height: 240px;
+}
+
+.tally-axis span {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 10px;
+  color: var(--paper-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.tally-plot {
+  position: relative;
+  height: 240px;
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.tally-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid rgba(184, 137, 74, 0.14);
+}
+
+.tally-cols {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 2px;
+}
+
+/* The button is the full height of the plot, so the whole vertical band
+   above a short column answers the pointer, not just the drawn bar. */
+.tally-col {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  min-width: 0;
+  justify-content: flex-end;
+  align-items: stretch;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: help;
+  font: inherit;
 }
 
-.session-month .month-bars {
+.tally-cap  { display: block; background: var(--brass-hi); min-height: 2px; }
+.tally-base { display: block; background: var(--brass-low); }
+
+.tally-total {
+  display: block;
+  padding-bottom: 6px;
+  text-align: center;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--paper);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* What the session added, floating over its cap. Each column is a container
+   so the label can bow out once columns grow too narrow to hold it. */
+.tally-col { container-type: inline-size; }
+
+.tally-plus {
+  display: block;
+  padding-bottom: 4px;
+  text-align: center;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--brass-hi);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@container (max-width: 19px) {
+  .tally-plus { display: none; }
+}
+
+.tally-col:hover,
+.tally-col:focus-visible {
+  background: rgba(184, 137, 74, 0.08);
+}
+
+.tally-col:hover .tally-cap,
+.tally-col:hover .tally-base,
+.tally-col:focus-visible .tally-cap,
+.tally-col:focus-visible .tally-base {
+  filter: brightness(1.35);
+}
+
+.tally-col:focus-visible {
+  outline: 1px solid var(--paper);
+  outline-offset: 1px;
+}
+
+.tally-months {
+  grid-column: 2;
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  gap: 2px;
 }
 
-.session-month .month-label {
+.tally-months .month-label {
+  min-width: 0;
   border-top: 1px solid var(--rule);
-  margin: 12px 5px 0;
-  padding-top: 10px;
+  margin: 10px 3px 0;
+  padding-top: 8px;
   text-align: center;
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: 10px;
@@ -874,60 +973,13 @@ main > article > section.proficiencies,
   text-transform: uppercase;
   color: var(--paper-dim);
   white-space: nowrap;
+  overflow: hidden;
 }
 
-/* Each column owns its spacing (the bar fills 72% of it), so the chart can
-   absorb any session count by narrowing columns — a fixed flex gap would
-   reintroduce overflow once gaps alone exceeded the container. */
-.session-bar {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 96px;
-  position: relative;
-  cursor: help;
-}
-
-.session-bar .bar-stack {
-  height: 180px;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-}
-
-.session-bar .bar-count {
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--paper);
-  font-variant-numeric: tabular-nums;
-  margin-bottom: 6px;
-}
-
-.session-bar .bar-count.zero {
-  color: var(--paper-dim);
-}
-
-.session-bar .bar {
-  width: 72%;
-  background: var(--brass);
-  min-height: 2px;
-  box-shadow: inset 0 2px 0 0 var(--brass-hi);
-  transition: filter 0.15s, box-shadow 0.15s;
-}
-
-.session-bar .bar.zero {
-  background: var(--rule);
-  height: 2px;
-  box-shadow: none;
-}
-
-.session-bar:hover .bar:not(.zero) {
-  filter: brightness(1.4);
+/* The year sits under its month so a one-session month still fits its label. */
+.tally-months .month-year {
+  display: block;
+  margin-top: 4px;
 }
 
 /* ─────────────────────────────────────────────────────────────────
@@ -2127,93 +2179,195 @@ img.chronicle-session-pip:focus-visible {
   padding: 8px 0;
 }
 
-.fallen { list-style: none; }
-
-.fallen li {
+/* The graveyard: every kill is a token; the headstone beside it reads out
+   whichever one the pointer is on, or the pinned one. */
+.graveyard-wrap {
   display: grid;
-  grid-template-columns: 36px 1fr auto;
-  gap: 22px;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  column-gap: 56px;
+  align-items: start;
+}
+
+.graveyard {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.graveyard-plot {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.graveyard-head {
+  display: flex;
   align-items: baseline;
-  padding: 24px 0;
-  border-bottom: 1px solid var(--rule);
+  gap: 14px;
 }
 
-.fallen li:last-child { border-bottom: none; }
-.fallen li:first-of-type { padding-top: 12px; }
-
-.fallen .mark {
-  font-family: 'Cormorant Garamond', serif;
-  color: var(--seal);
-  font-size: 28px;
-  line-height: 1;
-  text-align: center;
-}
-
-.fallen .verse {
+.graveyard-title {
   font-family: 'EB Garamond', serif;
-  font-size: 22px;
-  line-height: 1.45;
+  font-size: 21px;
   color: var(--paper);
 }
 
-.fallen .verse .what {
-  font-style: italic;
-  color: var(--paper-dim);
-  font-size: 16px;
-  display: block;
-  margin-top: 6px;
-  letter-spacing: 0.2px;
+.graveyard-rule {
+  flex: 1;
+  border-bottom: 1px solid var(--rule);
 }
 
-.fallen .when {
+.graveyard-count {
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: 11px;
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--paper-dim);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  padding-top: 6px;
 }
 
-.fallen li:first-of-type .verse::first-letter {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 64px;
-  float: left;
-  line-height: 0.85;
-  padding: 6px 12px 0 0;
-  color: var(--brass);
-  font-weight: 600;
+.graveyard-stones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 6px;
 }
 
-/* Reliquary chapter scoping (used when reliquary entries > 20) */
-.reliquary-chapter {
-  margin-bottom: 28px;
-  border: 1px solid var(--rule);
-  background: var(--ink-soft);
-}
-
-.reliquary-chapter > summary {
-  list-style: none;
+.stone {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink-deep);
+  opacity: 0.72;
   cursor: pointer;
-  padding: 16px 24px;
+  transition: opacity 0.12s;
+}
+
+/* The session gap trails the last stone, so a wrapped row still starts flush. */
+.stone.session-end { margin-right: 14px; }
+
+.stone img,
+.stone .pip-placeholder {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.stone .pip-placeholder,
+.headstone .pip-placeholder {
+  background: var(--ink-warm);
+  box-shadow: inset 0 0 0 1px var(--brass-dim);
+}
+
+.stone:hover,
+.stone:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--brass-hi);
+  outline-offset: 2px;
+}
+
+.stone.is-pinned {
+  opacity: 1;
+  outline: 2px solid var(--seal);
+  outline-offset: 2px;
+}
+
+.headstone-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.headstone {
+  min-height: 470px;
+  padding: 44px 36px 28px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 190px 190px 2px 2px;
+  background: var(--ink-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.headstone-token {
+  display: block;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.headstone-token[hidden] { display: none; }
+
+.headstone-creature {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--brass-hi);
+}
+
+.headstone-verse {
+  font-family: 'EB Garamond', serif;
+  font-size: 25px;
+  line-height: 1.35;
+  color: var(--paper);
+  text-wrap: balance;
+}
+
+.headstone-note {
+  font-family: 'EB Garamond', serif;
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--paper-dim);
+  text-wrap: balance;
+}
+
+.headstone-when {
+  margin-top: auto;
+  width: 100%;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: 11px;
-  letter-spacing: 3px;
+  letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--brass);
-  border-bottom: 1px solid var(--rule);
-  transition: color 0.12s;
+  color: var(--paper-dim);
+  font-variant-numeric: tabular-nums;
 }
 
-.reliquary-chapter > summary::-webkit-details-marker { display: none; }
-.reliquary-chapter > summary:hover { color: var(--paper); }
-
-.reliquary-chapter[open] > summary {
-  border-bottom: 1px solid var(--rule-strong);
+.headstone-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
 }
 
-.reliquary-chapter > .fallen { padding: 8px 24px 16px; }
+.headstone-step button {
+  min-height: 44px;
+  padding: 0 18px;
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  color: var(--paper);
+  font: inherit;
+  cursor: pointer;
+}
+
+.headstone-step button:hover:not(:disabled) { border-color: var(--brass-hi); }
+.headstone-step button:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+.headstone-step button:disabled { opacity: 0.35; cursor: default; }
+
+.headstone-pos {
+  color: var(--paper-dim);
+  font-variant-numeric: tabular-nums;
+}
 
 /* ─────────────────────────────────────────────────────────────────
    Dramatis Personae (GM tab)

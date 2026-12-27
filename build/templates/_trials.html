@@ -27,24 +27,32 @@
 
         <div class="sessions">
           {{ sub_head("Across the Ages") }}
-          <div class="sessions-chart">
-            {%- set ns = namespace(i=0) %}
-            {%- for month in sessions_chart.months %}
-            <div class="session-month" style="flex: {{ month.n }} 1 0%">
-              <div class="month-bars">
-              {%- for bar in sessions_chart.per_char[member.id][ns.i : ns.i + month.n] %}
-                <div class="session-bar" data-kills='{{ bar.kills | tojson }}' data-date="{{ bar.date_label }}">
-                  <div class="bar-stack">
-                    <div class="bar-count{% if bar.zero %} zero{% endif %}">{{ bar.count }}</div>
-                    <div class="bar{% if bar.zero %} zero{% endif %}"{% if not bar.zero %} style="height: {{ bar.height_pct }}%"{% endif %}></div>
-                  </div>
-                </div>
+          <div class="tally">
+            <div class="tally-axis" aria-hidden="true">
+              {%- for tick in sessions_chart.ticks %}
+              <span style="bottom: {{ tick.pct | round(3) }}%">{{ tick.value }}</span>
+              {%- endfor %}
+            </div>
+            <div class="tally-plot">
+              {%- for tick in sessions_chart.ticks %}
+              <div class="tally-grid" style="bottom: {{ tick.pct | round(3) }}%"></div>
+              {%- endfor %}
+              <div class="tally-cols">
+              {%- for bar in sessions_chart.per_char[member.id] %}
+                <button type="button" class="tally-col" data-kills='{{ bar.kills | tojson }}' data-date="{{ bar.date_label }}" data-after="{{ bar.after }}" aria-label="{{ bar.date_label }}, {{ bar.count }} fallen, tally {{ bar.after }}">
+                  {%- if bar.is_last %}<span class="tally-total">{{ bar.after }}</span>{% endif %}
+                  {%- if not bar.zero %}<span class="tally-plus">+{{ bar.count }}</span><span class="tally-cap" style="height: {{ bar.cap_pct | round(3) }}%"></span>{% endif %}
+                  <span class="tally-base" style="height: {{ bar.base_pct | round(3) }}%"></span>
+                </button>
               {%- endfor %}
               </div>
-              <div class="month-label">{{ month.label }}</div>
             </div>
-            {%- set ns.i = ns.i + month.n %}
-            {%- endfor %}
+            <div class="tally-months" aria-hidden="true">
+              {%- for month in sessions_chart.months %}
+              {%- set parts = month.label.split(' ') %}
+              <div class="month-label" style="flex: {{ month.n }} 1 0%">{{ parts[0] }}{% if parts | length > 1 %}<span class="month-year">{{ parts[1] }}</span>{% endif %}</div>
+              {%- endfor %}
+            </div>
           </div>
         </div>
       </section>
