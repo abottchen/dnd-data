@@ -236,7 +236,7 @@
   },
   {
     "name": "Shago",
-    "epithet": "guide out of Fort Beluarian, unsworn to the Flaming Fist he serves, marked for death by Kwayothe as punishment aimed at Zhanthi, and already carrying the iron token that says so",
+    "epithet": "guide out of Fort Beluarian, marked for death by Kwayothe to punish Zhanthi, vanished from lookout in Omu and almost certainly taken by the yuan-ti to the catacombs under the palace",
     "circle": "guides"
   },
   {
@@ -432,6 +432,11 @@
   {
     "name": "Imbok",
     "epithet": "180th son of the grung chieftain Yorb, saved by the company from the vegepygmies' sacrifice, who promised to bury them in gold for taking him home and then swam away",
-    "circle": null
+    "circle": "omu"
+  },
+  {
+    "name": "Bag of Nails",
+    "epithet": "old tabaxi archer of Omu who sought a glorious death, ambushed the company, yielded, and pledged himself against Ras Nsi while he grieves a son lost below the city",
+    "circle": "omu"
   }
 ]

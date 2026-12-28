@@ -1086,5 +1086,13 @@
     "method": "Longbow",
     "verse": "A su-monster stilled where the gates had closed it in",
     "annotation": "Longbow &middot; the string sang, the guardian dropped"
+  },
+  {
+    "character": "grieg",
+    "date": "2026-12-27",
+    "creature": "Swarm of Wasps",
+    "method": "Trident",
+    "verse": "A swarm of wasps stilled at Wongo's shrine",
+    "annotation": "Trident &middot; a king's breath, ended on three points"
   }
 ]
